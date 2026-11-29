@@ -53,7 +53,7 @@ public sealed class UsageQueries(UsageDbContext db, TimeProvider time)
     {
         var rows = await db.BenchEvents
             .Where(e => e.OccurredAtUtc >= fromUtc && e.OccurredAtUtc < toUtc)
-            .Select(e => new DigestRow(e.OccurredAtUtc, e.App, e.BattleNetId, e.Region, e.RealmName, e.CharacterName))
+            .Select(e => new DigestRow(e.OccurredAtUtc, e.App, e.Source, e.BattleNetId, e.Region, e.RealmName, e.CharacterName))
             .ToListAsync(ct);
         return UsageDigest.Build(rows, fromUtc, toUtc);
     }

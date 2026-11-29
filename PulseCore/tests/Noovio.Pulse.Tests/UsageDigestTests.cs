@@ -1,3 +1,4 @@
+using Noovio.Pulse.Usage;
 using PulseAdmin.Notifications;
 using PulseAdmin.Stats;
 
@@ -48,13 +49,13 @@ public class UsageDigestTests
         var t = At(2026, 11, 27, 8);
         var rows = new[]
         {
-            new DigestRow(t, "FrontPulse", 1, "eu", "Hyjal", "Tankette"),
-            new DigestRow(t.AddMinutes(5), "BurstPulse", 1, "eu", "Hyjal", "Pyromane"),
-            new DigestRow(t.AddMinutes(6), "BurstPulse", 1, "eu", "Hyjal", "Pyromane"),
-            new DigestRow(t.AddMinutes(10), "LifePulse", 2, "eu", "Elune", "Soigneuse"),
+            new DigestRow(t, "FrontPulse", BenchSource.BattleNet, 1, "eu", "Hyjal", "Tankette"),
+            new DigestRow(t.AddMinutes(5), "BurstPulse", BenchSource.BattleNet, 1, "eu", "Hyjal", "Pyromane"),
+            new DigestRow(t.AddMinutes(6), "BurstPulse", BenchSource.BattleNet, 1, "eu", "Hyjal", "Pyromane"),
+            new DigestRow(t.AddMinutes(10), "LifePulse", BenchSource.BattleNet, 2, "eu", "Elune", "Soigneuse"),
             // Import de l'addon sans être connecté : pas de compte, le personnage tient lieu d'utilisateur.
-            new DigestRow(t.AddMinutes(12), "LifePulse", null, "eu", "Elune", "Anonyme"),
-            new DigestRow(t.AddMinutes(13), "LifePulse", null, "eu", "Elune", "anonyme"),
+            new DigestRow(t.AddMinutes(12), "LifePulse", BenchSource.Addon, null, "eu", "Elune", "Anonyme"),
+            new DigestRow(t.AddMinutes(13), "LifePulse", BenchSource.Addon, null, "eu", "Elune", "anonyme"),
         };
 
         var digest = UsageDigest.Build(rows, t, t.AddHours(1));
@@ -69,17 +70,39 @@ public class UsageDigestTests
         Assert.Equal(3, first.Benches);
         Assert.Equal(["BurstPulse", "FrontPulse"], first.Apps);
         Assert.Equal(["Tankette", "Pyromane"], first.Characters);
-        Assert.Null(digest.People.Single(p => p.Benches == 2).BattleNetId);
+        Assert.Equal([BenchSource.BattleNet], first.Sources);
+        var anonymous = digest.People.Single(p => p.Benches == 2);
+        Assert.Null(anonymous.BattleNetId);
+        Assert.Equal([BenchSource.Addon], anonymous.Sources);
 
         Assert.Equal("Pyromane, anonyme +1", digest.Names(2));
         Assert.Equal(3, digest.Apps.Single(a => a.App == "LifePulse").Benches);
     }
 
     [Fact]
+    public void Sources_come_from_the_benches_not_from_the_missing_account()
+    {
+        var t = At(2026, 11, 27, 8);
+        var rows = new[]
+        {
+            // Une recherche sans être connecté n'a pas de compte non plus : ce n'est pas l'addon pour autant.
+            new DigestRow(t, "BurstPulse", BenchSource.Search, null, "eu", "Hyjal", "Cherché"),
+            // Un import de l'addon fait connecté a un compte : c'est bien l'addon.
+            new DigestRow(t.AddMinutes(1), "FrontPulse", BenchSource.Addon, 1, "eu", "Hyjal", "Tankette"),
+            new DigestRow(t.AddMinutes(2), "FrontPulse", BenchSource.BattleNet, 1, "eu", "Hyjal", "Tankette"),
+        };
+
+        var digest = UsageDigest.Build(rows, t, t.AddHours(1));
+
+        Assert.Equal([BenchSource.Search], digest.People.Single(p => p.Name == "Cherché").Sources);
+        Assert.Equal([BenchSource.Addon, BenchSource.BattleNet], digest.People.Single(p => p.BattleNetId == 1).Sources);
+    }
+
+    [Fact]
     public void The_notification_reads_at_a_glance()
     {
         var t = At(2026, 11, 27, 8);
-        var digest = UsageDigest.Build([new DigestRow(t, "FrontPulse", 1, "eu", "Hyjal", "Tankette")], t, t.AddHours(4));
+        var digest = UsageDigest.Build([new DigestRow(t, "FrontPulse", BenchSource.BattleNet, 1, "eu", "Hyjal", "Tankette")], t, t.AddHours(4));
 
         var message = DigestText.Build(digest, "7h → 12h");
 

@@ -51,9 +51,9 @@
                             {
                                 <span class="person-count">×@p.Benches</span>
                             }
-                            @if (p.BattleNetId is null)
+                            @foreach (var source in p.Sources.Where(s => s != BenchSource.BattleNet))
                             {
-                                <span class="person-tag">addon</span>
+                                <span class="person-tag">@Labels.Source(source).ToLowerInvariant()</span>
                             }
                         </a>
                     </li>
