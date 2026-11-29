@@ -20,7 +20,7 @@ BurstPulse ─┘                    (Noovio.Pulse.Usage, in PulseCore)        t
 
 Filters (period, dates, app, class, spec, region, outcome) live in the URL, so a view can be bookmarked. Averages describe characters, not clicks: by default each character and spec counts once, through its latest successful bench ("Moyennes sur tous les benchs" counts every bench).
 
-- Today, at the top and regardless of the filters: benches since midnight (Paris) against yesterday at the same time, users, and the name of each user once (latest character benched; "addon" when imported without signing in), linking to their benches.
+- Today, at the top and regardless of the filters: benches since midnight (Paris) against yesterday at the same time, users, and the name of each user once (latest character benched; tagged "addon" or "recherche" from the source of their benches, not from a missing account), linking to their benches.
 - Usage: benches, users (new, returning), characters, success and cache rates, bench duration (mean, p95), benches per day stacked by app, hour-of-day curve per app, weekday × hour heatmap, outcomes, regions, factions.
 - Character profile: item level (mean, median, spread, histogram, gap to the top), analysis score, M+ score, secondary stats against the top, gear (pieces at the top's level, popularity of the pieces, enchant and socket coverage, talents, hero tree), verdicts per area, item level per slot, classes, specs (full table), races, realms, hero trees.
 - Most active accounts, latest benches, a paged list of every bench with search, a detail page per bench, and a CSV export of the filtered benches.

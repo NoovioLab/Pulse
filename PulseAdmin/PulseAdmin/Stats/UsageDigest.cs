@@ -1,11 +1,13 @@
 namespace PulseAdmin.Stats;
 
 /// <summary>Les colonnes d'un bench dont le résumé a besoin : la requête ne lit pas le reste de la ligne.</summary>
-public sealed record DigestRow(DateTimeOffset OccurredAtUtc, string App, long? BattleNetId, string Region, string RealmName, string CharacterName);
+public sealed record DigestRow(DateTimeOffset OccurredAtUtc, string App, string Source, long? BattleNetId, string Region, string RealmName, string CharacterName);
 
 /// <summary>
 /// Un utilisateur de la période, une seule fois : par compte Battle.net, ou par personnage pour un import de l'addon
-/// fait sans être connecté. Le nom est celui du dernier personnage benché.
+/// ou d'une recherche faite sans être connecté. Le nom est celui du dernier personnage benché.
+/// <see cref="Sources"/> dit d'où viennent ses benchs (<c>BattleNet</c>, <c>Addon</c>, <c>Search</c>) :
+/// un compte absent ne veut pas dire « addon », une recherche n'en a pas non plus.
 /// </summary>
 public sealed record DigestPerson(
     string Name,
@@ -13,6 +15,7 @@ public sealed record DigestPerson(
     long? BattleNetId,
     int Benches,
     IReadOnlyList<string> Apps,
+    IReadOnlyList<string> Sources,
     IReadOnlyList<string> Characters,
     DateTimeOffset LastSeenUtc);
 
@@ -48,6 +51,7 @@ public sealed record UsageDigest(
                     last.BattleNetId,
                     g.Count(),
                     g.Select(r => r.App).Distinct().Order(StringComparer.Ordinal).ToList(),
+                    g.Select(r => r.Source).Distinct().Order(StringComparer.Ordinal).ToList(),
                     g.Select(r => r.CharacterName).Distinct(StringComparer.OrdinalIgnoreCase).ToList(),
                     last.OccurredAtUtc);
             })
