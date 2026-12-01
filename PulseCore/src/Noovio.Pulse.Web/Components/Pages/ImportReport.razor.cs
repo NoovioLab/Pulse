@@ -7,6 +7,7 @@ using Noovio.Pulse.Application.Analysis;
 using Noovio.Pulse.Application.Import;
 using Noovio.Pulse.Usage;
 using Noovio.Pulse.Web.Auth;
+using Noovio.Pulse.Web.Consent;
 using Noovio.Pulse.Web.Components.Shared;
 using Noovio.Pulse.Web.Localization;
 using Noovio.Pulse.Web.Resources;
@@ -27,6 +28,7 @@ public partial class ImportReport
     [Inject] private IMemoryCache Cache { get; set; } = default!;
     [Inject] private IJSRuntime JS { get; set; } = default!;
     [Inject] private IUsageRecorder Benches { get; set; } = default!;
+    [Inject] private ConsentReader Consent { get; set; } = default!;
     [Inject] private TimeProvider Time { get; set; } = default!;
 
     /// <summary>L'import se fait sans connexion : le compte n'est noté que si le visiteur est connecté.</summary>
@@ -121,7 +123,8 @@ public partial class ImportReport
         }
 
         var account = AuthenticationState is null ? null : (await AuthenticationState).User.BattleNetId();
-        Benches.Record(BenchEvents.CreateImport(Site, account, import, result, failure, fromCache, force, Time.GetElapsedTime(started), Time.GetUtcNow()));
+        var bench = BenchEvents.CreateImport(Site, account, import, result, failure, fromCache, force, Time.GetElapsedTime(started), Time.GetUtcNow());
+        Benches.Record(bench.WithConsent(await Consent.AgreedAsync()));
 
         loading = false;
         refreshTooltips = true;

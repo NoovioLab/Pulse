@@ -13,6 +13,7 @@ using Noovio.Pulse.Infrastructure.Persistence;
 using Noovio.Pulse.Usage;
 using Noovio.Pulse.Web.Auth;
 using Noovio.Pulse.Web.Components;
+using Noovio.Pulse.Web.Consent;
 using Noovio.Pulse.Web.Localization;
 using Noovio.Pulse.Web.ShareCard;
 
@@ -54,6 +55,8 @@ public static class PulseSite
         builder.Services.AddPulseAdmin(builder.Configuration);
         // Chaque bench est écrit dans la base d'usage commune, lue par PulseAdmin (sans chaîne PulseUsage : rien n'est écrit).
         builder.Services.AddPulseUsageRecording(builder.Configuration);
+        // Sans l'accord du visiteur (bandeau de consentement), le bench est enregistré anonyme.
+        builder.Services.AddScoped<ConsentReader>();
         builder.Services.AddSingleton<RefreshSchedule>();
         builder.Services.AddHttpClient(ShareCardRenderer.HttpClientName, c => c.Timeout = TimeSpan.FromSeconds(5));
         builder.Services.AddSingleton<ShareCardRenderer>();

@@ -56,8 +56,9 @@ public sealed record UsageReport(
         DateTimeOffset Local(DateTimeOffset t) => TimeZoneInfo.ConvertTime(t, zone);
 
         var ok = events.Where(e => e.Status == BenchStatus.Ok).ToList();
+        // Un bench anonyme n'a pas de personnage auquel se rattacher : il compte seul.
         var profile = uniqueCharacters
-            ? ok.GroupBy(e => (e.App, e.Region, Realm: e.RealmSlug.ToLowerInvariant(), Name: e.CharacterName.ToLowerInvariant(), e.SpecSlug))
+            ? ok.GroupBy(e => (e.App, e.Region, Realm: e.RealmSlug.ToLowerInvariant(), Name: e.CharacterName.ToLowerInvariant(), e.SpecSlug, Anonymous: e.Anonymous ? e.Id : 0))
                 .Select(g => g.MaxBy(e => e.OccurredAtUtc)!)
                 .ToList()
             : ok;
@@ -69,7 +70,7 @@ public sealed record UsageReport(
         var kpis = new UsageKpis(
             Benches: events.Count,
             Users: users.Count,
-            Characters: events.Select(CharacterKey).Distinct().Count(),
+            Characters: Named(events).Select(CharacterKey).Distinct().Count(),
             NewUsers: users.Count(u => firstSeen.TryGetValue(u, out var first) && first >= fromUtc && first < toUtc),
             ReturningUsers: withAccount.GroupBy(e => e.BattleNetId).Count(g => g.Select(e => Local(e.OccurredAtUtc).Date).Distinct().Count() > 1),
             SuccessRate: Ratio(ok.Count, events.Count),
@@ -77,7 +78,8 @@ public sealed record UsageReport(
             ForcedRate: Ratio(events.Count(e => e.Forced), events.Count),
             AverageDurationMs: Average(computed),
             P95DurationMs: Percentile(computed, 0.95),
-            BenchesPerUser: users.Count == 0 ? null : (double)withAccount.Count / users.Count);
+            BenchesPerUser: users.Count == 0 ? null : (double)withAccount.Count / users.Count,
+            AnonymousBenches: events.Count(e => e.Anonymous));
 
         // Jours de la période, vides compris : une courbe sans trous.
         var firstDay = DateOnly.FromDateTime(Local(fromUtc).Date);
@@ -106,7 +108,7 @@ public sealed record UsageReport(
 
         var apps = AppNames
             .Select(a => new AppUsage(a, events.Count(e => e.App == a), events.Where(e => e.App == a && e.BattleNetId is not null).Select(e => e.BattleNetId).Distinct().Count(),
-                events.Where(e => e.App == a).Select(CharacterKey).Distinct().Count(), Average(profile.Where(e => e.App == a).Select(e => e.ItemLevel))))
+                Named(events).Where(e => e.App == a).Select(CharacterKey).Distinct().Count(),Average(profile.Where(e => e.App == a).Select(e => e.ItemLevel))))
             .ToList();
 
         var ilvls = profile.Select(e => e.ItemLevel).OfType<double>().ToList();
@@ -197,7 +199,7 @@ public sealed record UsageReport(
             Shares(events, e => e.Source),
             profile.Count, itemLevel, stats, gear, areas, slots, classes, specs,
             Shares(events, e => e.Region.ToUpperInvariant()),
-            Shares(profile, e => $"{e.RealmName} ({e.Region.ToUpperInvariant()})", 15),
+            Shares(Named(profile).ToList(), e => $"{e.RealmName} ({e.Region.ToUpperInvariant()})", 15),
             Shares(profile, e => e.Faction ?? "?"),
             Shares(profile, e => e.Race ?? "?", 15),
             Shares(profile.Where(e => e.HeroTree is not null).ToList(), e => e.HeroTree!, 15),
@@ -206,6 +208,9 @@ public sealed record UsageReport(
     }
 
     private static string CharacterKey(BenchEvent e) => $"{e.Region}/{e.RealmSlug}/{e.CharacterName}".ToLowerInvariant();
+
+    /// <summary>Les benchs dont le personnage est connu : un bench anonyme (sans accord du visiteur) n'a ni royaume ni nom.</summary>
+    private static IEnumerable<BenchEvent> Named(IEnumerable<BenchEvent> events) => events.Where(e => !e.Anonymous);
 
     private static StatSummary Stat(string name, IReadOnlyList<BenchEvent> profile, Func<BenchEvent, double?> percent, Func<BenchEvent, double?> top, Func<BenchEvent, double?> rating) =>
         new(name, Average(profile.Select(percent)), Average(profile.Select(top)), Average(profile.Select(rating)),
@@ -279,6 +284,7 @@ public sealed record UsageReport(
 /// <param name="ForcedRate">Part des benchs relancés par « Actualiser ».</param>
 /// <param name="AverageDurationMs">Durée moyenne d'un bench réellement calculé (hors cache).</param>
 /// <param name="ReturningUsers">Comptes venus au moins deux jours différents dans la période.</param>
+/// <param name="AnonymousBenches">Benchs lancés sans l'accord du visiteur : hors utilisateurs et personnages.</param>
 public sealed record UsageKpis(
     int Benches,
     int Users,
@@ -290,7 +296,8 @@ public sealed record UsageKpis(
     double? ForcedRate,
     double? AverageDurationMs,
     double? P95DurationMs,
-    double? BenchesPerUser);
+    double? BenchesPerUser,
+    int AnonymousBenches);
 
 public sealed record DailyUsage(DateOnly Day, IReadOnlyDictionary<string, int> ByApp, int Users)
 {

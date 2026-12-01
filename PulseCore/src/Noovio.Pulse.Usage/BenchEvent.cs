@@ -55,6 +55,12 @@ public sealed class BenchEvent
     /// <summary>Compte Battle.net du visiteur. Absent pour un import de l'addon fait sans être connecté au site.</summary>
     public long? BattleNetId { get; set; }
 
+    /// <summary>
+    /// Le visiteur n'a pas donné son accord (bandeau de consentement) : ni compte, ni royaume, ni nom de personnage.
+    /// Le bench compte dans les volumes et les profils, pas dans les utilisateurs ni les personnages.
+    /// </summary>
+    public bool Anonymous { get; set; }
+
     // Le personnage
     public string Region { get; set; } = "";
     public string RealmSlug { get; set; } = "";
@@ -133,4 +139,15 @@ public sealed class BenchEvent
 
     /// <summary>Type d'erreur quand <see cref="Status"/> vaut <see cref="BenchStatus.Error"/>.</summary>
     public string? Error { get; set; }
+
+    /// <summary>Retire ce qui désigne le visiteur ou son personnage ; classe, niveau, région et analyse restent.</summary>
+    public BenchEvent Anonymize()
+    {
+        Anonymous = true;
+        BattleNetId = null;
+        RealmSlug = "";
+        RealmName = "";
+        CharacterName = "";
+        return this;
+    }
 }

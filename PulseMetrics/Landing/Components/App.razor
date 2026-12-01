@@ -6,10 +6,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#080C10" />
     <base href="/" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="@Assets["_content/Noovio.Pulse.Web/fonts/fonts.css"]" />
     <link rel="stylesheet" href="@Assets["landing/app.css"]" />
+    <link rel="stylesheet" href="@Assets["_content/Noovio.Pulse.Web/consent.css"]" />
     <link rel="stylesheet" href="@Assets["PulseMetrics.styles.css"]" />
     <link rel="icon" href="@Assets["landing/favicon.ico"]" sizes="any" />
     <link rel="icon" type="image/svg+xml" href="@Assets["landing/favicon.svg"]" />
@@ -21,6 +20,9 @@
     <LayoutView Layout="typeof(MainLayout)">
         <DynamicComponent Type="Page" />
     </LayoutView>
+    @* Pas de script tiers ici, mais le choix est commun à tous les sites : il se fait (et se change) aussi depuis l'accueil. *@
+    <Noovio.Pulse.Web.Consent.ConsentBanner />
+    <script src="@Assets["_content/Noovio.Pulse.Web/consent.js"]"></script>
 </body>
 
 </html>

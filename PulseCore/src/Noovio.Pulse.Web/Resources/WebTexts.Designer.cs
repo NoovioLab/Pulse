@@ -407,7 +407,52 @@ namespace Noovio.Pulse.Web.Resources {
                 return ResourceManager.GetString("Compare_ViaBattleNet", resourceCulture);
             }
         }
-        
+
+        /// <summary>
+        ///   Looks up a localized string similar to Accepter.
+        /// </summary>
+        internal static string Consent_Accept {
+            get {
+                return ResourceManager.GetString("Consent_Accept", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Avec ton accord, nos statistiques d&apos;usage gardent le personnage analysé et ton compte Battle.net, [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string Consent_Body {
+            get {
+                return ResourceManager.GetString("Consent_Body", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Gérer les cookies.
+        /// </summary>
+        internal static string Consent_Manage {
+            get {
+                return ResourceManager.GetString("Consent_Manage", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Refuser.
+        /// </summary>
+        internal static string Consent_Refuse {
+            get {
+                return ResourceManager.GetString("Consent_Refuse", resourceCulture);
+            }
+        }
+
+        /// <summary>
+        ///   Looks up a localized string similar to Tes données, ton choix.
+        /// </summary>
+        internal static string Consent_Title {
+            get {
+                return ResourceManager.GetString("Consent_Title", resourceCulture);
+            }
+        }
+
         /// <summary>
         ///   Looks up a localized string similar to Copié !.
         /// </summary>

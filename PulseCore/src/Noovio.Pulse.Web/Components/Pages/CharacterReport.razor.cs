@@ -8,6 +8,7 @@ using Noovio.Pulse.Domain;
 using Noovio.Pulse.Domain.Entities;
 using Noovio.Pulse.Usage;
 using Noovio.Pulse.Web.Auth;
+using Noovio.Pulse.Web.Consent;
 using Noovio.Pulse.Web.Usage;
 using Noovio.Pulse.Web.Components.Shared;
 using Noovio.Pulse.Web.Localization;
@@ -29,6 +30,7 @@ public partial class CharacterReport
     [Inject] private IMemoryCache Cache { get; set; } = default!;
     [Inject] private IJSRuntime JS { get; set; } = default!;
     [Inject] private IUsageRecorder Benches { get; set; } = default!;
+    [Inject] private ConsentReader Consent { get; set; } = default!;
     [Inject] private TimeProvider Time { get; set; } = default!;
     [Inject] private ISharedAnalysisStore SharedAnalyses { get; set; } = default!;
     [Inject] private ShareCards ShareCards { get; set; } = default!;
@@ -135,7 +137,8 @@ public partial class CharacterReport
             error = WebTexts.Report_Unavailable;
         }
 
-        Benches.Record(BenchEvents.Create(Site, bnetId!.Value, character, result, failure, fromCache, force, Time.GetElapsedTime(started), Time.GetUtcNow()));
+        var bench = BenchEvents.Create(Site, bnetId!.Value, character, result, failure, fromCache, force, Time.GetElapsedTime(started), Time.GetUtcNow());
+        Benches.Record(bench.WithConsent(await Consent.AgreedAsync()));
 
         loading = false;
         refreshTooltips = true;

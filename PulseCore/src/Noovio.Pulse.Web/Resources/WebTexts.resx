@@ -129,6 +129,21 @@
   <data name="Compare_ViaBattleNet" xml:space="preserve">
     <value>via Battle.net</value>
   </data>
+  <data name="Consent_Accept" xml:space="preserve">
+    <value>Accepter</value>
+  </data>
+  <data name="Consent_Body" xml:space="preserve">
+    <value>Avec ton accord, nos statistiques d'usage gardent le personnage analysé et ton compte Battle.net, et les infobulles Wowhead sont chargées (Wowhead peut alors déposer ses propres cookies). Sans accord, les statistiques restent anonymes et les liens Wowhead s'ouvrent sans infobulle. Ton choix vaut pour tous les outils PulseMetrics, et tu peux le changer en bas de page.</value>
+  </data>
+  <data name="Consent_Manage" xml:space="preserve">
+    <value>Gérer les cookies</value>
+  </data>
+  <data name="Consent_Refuse" xml:space="preserve">
+    <value>Refuser</value>
+  </data>
+  <data name="Consent_Title" xml:space="preserve">
+    <value>Tes données, ton choix</value>
+  </data>
   <data name="Copy_Done" xml:space="preserve">
     <value>Copié !</value>
   </data>

@@ -99,6 +99,31 @@ public class UsageDigestTests
     }
 
     [Fact]
+    public void Anonymous_benches_count_as_benches_but_not_as_people()
+    {
+        var t = At(2026, 11, 27, 8);
+        var rows = new[]
+        {
+            new DigestRow(t, "FrontPulse", BenchSource.BattleNet, 1, "eu", "Hyjal", "Tankette"),
+            // Sans accord au bandeau : ni compte ni personnage, chaque bench reste à part.
+            new DigestRow(t.AddMinutes(1), "BurstPulse", BenchSource.BattleNet, null, "eu", "", "", Anonymous: true),
+            new DigestRow(t.AddMinutes(2), "LifePulse", BenchSource.Search, null, "us", "", "", Anonymous: true),
+        };
+
+        var digest = UsageDigest.Build(rows, t, t.AddHours(1));
+
+        Assert.Equal(3, digest.Benches);
+        Assert.Equal(1, digest.Users);
+        Assert.Equal(1, digest.Characters);
+        Assert.Equal(2, digest.AnonymousBenches);
+        Assert.Equal(3, digest.Apps.Sum(a => a.Benches));
+        Assert.Equal("Tankette · 2 anonymes", digest.Names(6));
+
+        var onlyAnonymous = UsageDigest.Build(rows[1..2], t, t.AddHours(1));
+        Assert.Equal("1 anonyme", onlyAnonymous.Names(6));
+    }
+
+    [Fact]
     public void The_notification_reads_at_a_glance()
     {
         var t = At(2026, 11, 27, 8);

@@ -7,10 +7,9 @@
     <meta name="theme-color" content="#06110b" />
     <base href="@Navigation.BaseUri" />
     <ResourcePreloader />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;800&family=Inter:wght@400;500;600;700&display=swap" />
+    <link rel="stylesheet" href="@Assets["_content/Noovio.Pulse.Web/fonts/fonts.css"]" />
     <link rel="stylesheet" href="@Assets["alt/app.css"]" />
+    <link rel="stylesheet" href="@Assets["_content/Noovio.Pulse.Web/consent.css"]" />
     <link rel="stylesheet" href="@Assets["PulseMetrics.styles.css"]" />
     <ImportMap />
     <link rel="icon" href="@Assets["alt/favicon.ico"]" sizes="any" />
@@ -22,8 +21,18 @@
 <body>
     <Routes />
     <ReconnectModal />
+    <Noovio.Pulse.Web.Consent.ConsentBanner />
     <script>const whTooltips = { colorLinks: false, iconizeLinks: false, renameLinks: false };</script>
-    <script src="https://wow.zamimg.com/js/tooltips.js" async></script>
+    @* Wowhead (script tiers, cookies) seulement avec l'accord du visiteur ; sinon consent.js le chargera s'il accepte. *@
+    @if (VisitorConsent.Read(HttpContext) == true)
+    {
+        <script src="@VisitorConsent.WowheadTooltips" async></script>
+    }
+    else
+    {
+        <script type="text/plain" data-consent-src="@VisitorConsent.WowheadTooltips"></script>
+    }
+    <script src="@Assets["_content/Noovio.Pulse.Web/consent.js"]"></script>
     <script src="@Assets["alt/app.js"]"></script>
     <script src="@Assets["_framework/blazor.web.js"]"></script>
 </body>
@@ -32,4 +41,5 @@
 
 @code {
     [Inject] private NavigationManager Navigation { get; set; } = default!;
+    [CascadingParameter] private HttpContext? HttpContext { get; set; }
 }

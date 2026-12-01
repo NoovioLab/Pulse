@@ -31,7 +31,7 @@
     </div>
 
     <div class="today-people">
-        @if (Today.People.Count == 0)
+        @if (Today.Benches == 0)
         {
             <p class="empty">Personne n'a lancé de bench depuis minuit.</p>
         }
@@ -56,6 +56,19 @@
                                 <span class="person-tag">@Labels.Source(source).ToLowerInvariant()</span>
                             }
                         </a>
+                    </li>
+                }
+                @if (Today.AnonymousBenches > 0)
+                {
+                    @* Benchs lancés sans l'accord du visiteur : ni nom ni compte, donc une seule entrée. *@
+                    <li>
+                        <span class="person" title="Benchs lancés sans accord au bandeau de consentement : ni compte ni personnage">
+                            <span class="person-name">anonyme</span>
+                            @if (Today.AnonymousBenches > 1)
+                            {
+                                <span class="person-count">×@Today.AnonymousBenches</span>
+                            }
+                        </span>
                     </li>
                 }
             </ul>

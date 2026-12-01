@@ -21,8 +21,17 @@ else
                         <td title="@Labels.DateTime(e.OccurredAtUtc)"><a href="/benchs/@e.Id">@Labels.Ago(e.OccurredAtUtc, Time.GetUtcNow())</a></td>
                         <td><i class="swatch @Labels.AppClass(e.App)"></i>@e.App</td>
                         <td>
-                            <i class="swatch" style="background:@Labels.ClassColor(e.ClassId)"></i>@e.CharacterName
-                            <span class="faint">@e.RealmName (@e.Region.ToUpperInvariant())</span>
+                            <i class="swatch" style="background:@Labels.ClassColor(e.ClassId)"></i>
+                            @if (e.Anonymous)
+                            {
+                                <span class="dim" title="Lancé sans accord au bandeau de consentement">anonyme</span>
+                                <span class="faint">(@e.Region.ToUpperInvariant())</span>
+                            }
+                            else
+                            {
+                                @e.CharacterName
+                                <span class="faint">@e.RealmName (@e.Region.ToUpperInvariant())</span>
+                            }
                             @if (e.BattleNetId is { } account)
                             {
                                 <a class="faint" href="@Filter.Url("/benchs", ("compte", account.ToString()))" title="Tous les benchs de ce compte">#</a>

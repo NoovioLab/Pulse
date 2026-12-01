@@ -16,7 +16,14 @@ else
     var e = bench;
     <div class="page-head">
         <div>
-            <h1><i class="swatch big" style="background:@Labels.ClassColor(e.ClassId)"></i>@e.CharacterName <span class="dim">@e.RealmName (@e.Region.ToUpperInvariant())</span></h1>
+            @if (e.Anonymous)
+            {
+                <h1><i class="swatch big" style="background:@Labels.ClassColor(e.ClassId)"></i>Bench anonyme <span class="dim">(@e.Region.ToUpperInvariant())</span></h1>
+            }
+            else
+            {
+                <h1><i class="swatch big" style="background:@Labels.ClassColor(e.ClassId)"></i>@e.CharacterName <span class="dim">@e.RealmName (@e.Region.ToUpperInvariant())</span></h1>
+            }
             <p class="dim">
                 @Labels.DateTime(e.OccurredAtUtc) · <i class="swatch @Labels.AppClass(e.App)"></i>@e.App ·
                 @(e.SpecName ?? "—") @e.ClassName · niveau @e.Level · @e.Race · @e.Faction
@@ -33,6 +40,10 @@ else
                     @if (e.BattleNetId is { } account)
                     {
                         <text>compte <a href="/benchs?compte=@account&periode=tout">#@account</a></text>
+                    }
+                    else if (e.Anonymous)
+                    {
+                        <text>sans accord au bandeau de consentement</text>
                     }
                     else
                     {

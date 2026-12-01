@@ -7,6 +7,7 @@ using Noovio.Pulse.Application.Analysis;
 using Noovio.Pulse.Domain.Entities;
 using Noovio.Pulse.Usage;
 using Noovio.Pulse.Web.Auth;
+using Noovio.Pulse.Web.Consent;
 using Noovio.Pulse.Web.Components.Shared;
 using Noovio.Pulse.Web.Localization;
 using Noovio.Pulse.Web.Resources;
@@ -28,6 +29,7 @@ public partial class SearchReport
     [Inject] private IMemoryCache Cache { get; set; } = default!;
     [Inject] private IJSRuntime JS { get; set; } = default!;
     [Inject] private IUsageRecorder Benches { get; set; } = default!;
+    [Inject] private ConsentReader Consent { get; set; } = default!;
     [Inject] private TimeProvider Time { get; set; } = default!;
 
     /// <summary>La recherche se fait sans connexion : le compte n'est noté que si le visiteur est connecté.</summary>
@@ -132,7 +134,8 @@ public partial class SearchReport
 
         var account = AuthenticationState is null ? null : (await AuthenticationState).User.BattleNetId();
         var benched = character ?? new UserCharacter { Region = region, RealmSlug = Cut(Realm), RealmName = Cut(Realm), Name = Cut(Name) };
-        Benches.Record(BenchEvents.CreateSearch(Site, account, benched, result, failure, fromCache, force, Time.GetElapsedTime(started), Time.GetUtcNow()));
+        var bench = BenchEvents.CreateSearch(Site, account, benched, result, failure, fromCache, force, Time.GetElapsedTime(started), Time.GetUtcNow());
+        Benches.Record(bench.WithConsent(await Consent.AgreedAsync()));
 
         loading = false;
         refreshTooltips = true;

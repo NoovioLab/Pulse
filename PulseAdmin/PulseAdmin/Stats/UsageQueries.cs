@@ -53,7 +53,7 @@ public sealed class UsageQueries(UsageDbContext db, TimeProvider time)
     {
         var rows = await db.BenchEvents
             .Where(e => e.OccurredAtUtc >= fromUtc && e.OccurredAtUtc < toUtc)
-            .Select(e => new DigestRow(e.OccurredAtUtc, e.App, e.Source, e.BattleNetId, e.Region, e.RealmName, e.CharacterName))
+            .Select(e => new DigestRow(e.OccurredAtUtc, e.App, e.Source, e.BattleNetId, e.Region, e.RealmName, e.CharacterName, e.Anonymous))
             .ToListAsync(ct);
         return UsageDigest.Build(rows, fromUtc, toUtc);
     }
@@ -99,7 +99,7 @@ public sealed class UsageQueries(UsageDbContext db, TimeProvider time)
         {
             ("id", e => e.Id), ("date_paris", e => TimeZoneInfo.ConvertTime(e.OccurredAtUtc, StatsFilter.Zone).ToString("yyyy-MM-dd HH:mm:ss", CultureInfo.InvariantCulture)),
             ("app", e => e.App), ("role", e => e.Role), ("source", e => e.Source), ("statut", e => e.Status), ("cache", e => e.FromCache), ("actualise", e => e.Forced),
-            ("duree_ms", e => e.DurationMs), ("compte", e => e.BattleNetId), ("region", e => e.Region), ("royaume", e => e.RealmName),
+            ("duree_ms", e => e.DurationMs), ("anonyme", e => e.Anonymous), ("compte", e => e.BattleNetId),("region", e => e.Region), ("royaume", e => e.RealmName),
             ("personnage", e => e.CharacterName), ("classe", e => e.ClassName), ("niveau", e => e.Level), ("race", e => e.Race), ("faction", e => e.Faction),
             ("spe", e => e.SpecName), ("joue_la_spe", e => e.PlaysSpec), ("score", e => e.Score), ("ilvl", e => e.ItemLevel), ("ilvl_top", e => e.TopItemLevel),
             ("hate", e => e.Haste), ("crit", e => e.Crit), ("maitrise", e => e.Mastery), ("polyvalence", e => e.Versatility),

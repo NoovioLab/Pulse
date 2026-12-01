@@ -46,6 +46,9 @@ public static class BenchEvents
         return Finish(bench, result);
     }
 
+    /// <summary>Le bench tel qu'il sera enregistré : anonyme si le visiteur n'a pas accepté le bandeau de consentement.</summary>
+    public static BenchEvent WithConsent(this BenchEvent bench, bool agreed) => agreed ? bench : bench.Anonymize();
+
     private static BenchEvent Describe(BenchEvent bench, UserCharacter character)
     {
         bench.Region = character.Region;

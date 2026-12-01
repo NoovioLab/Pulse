@@ -34,7 +34,7 @@ else
 <section class="kpis">
     <Kpi Label="Benchs lancés" Value="@Labels.Number(k.Benches)" Hint="@($"{Labels.Number(k.BenchesPerUser, 1)} par utilisateur")" />
     <Kpi Label="Utilisateurs" Value="@Labels.Number(k.Users)" Hint="@($"{k.NewUsers} nouveaux · {k.ReturningUsers} revenus")" />
-    <Kpi Label="Personnages" Value="@Labels.Number(k.Characters)" Hint="distincts" />
+    <Kpi Label="Personnages" Value="@Labels.Number(k.Characters)" Hint="@(k.AnonymousBenches > 0 ? $"distincts · {Labels.Number(k.AnonymousBenches)} benchs anonymes" : "distincts")" />
     <Kpi Label="Aboutis" Value="@Labels.Percent(k.SuccessRate, 1)" Hint="@($"{Labels.Percent(k.CacheRate)} servis par le cache")" />
     <Kpi Label="Durée d'un bench" Value="@Labels.Duration(k.AverageDurationMs)" Hint="@($"p95 {Labels.Duration(k.P95DurationMs)} · hors cache")" />
     <Kpi Label="Actualisations" Value="@Labels.Percent(k.ForcedRate)" Hint="bouton « Actualiser »" />

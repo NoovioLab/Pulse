@@ -55,6 +55,29 @@ public class UsageReportTests
     }
 
     [Fact]
+    public void Anonymous_benches_keep_their_analysis_but_no_user_character_or_realm()
+    {
+        var first = Bench(1, "Alpha", From.AddHours(10), ilvl: 670).Anonymize();
+        first.Id = 1;
+        var second = Bench(2, "Beta", From.AddHours(11), ilvl: 690).Anonymize();
+        second.Id = 2;
+        var events = new[] { first, second, Bench(3, "Gamma", From.AddHours(12), ilvl: 680) };
+
+        var report = UsageReport.Build(events, new Dictionary<long, DateTimeOffset>(), From, To, Paris);
+
+        Assert.True(first.Anonymous);
+        Assert.Equal((null, "", "", ""), (first.BattleNetId, first.RealmSlug, first.RealmName, first.CharacterName));
+        Assert.Equal(3, report.Kpis.Benches);
+        Assert.Equal(1, report.Kpis.Users);
+        Assert.Equal(1, report.Kpis.Characters);
+        Assert.Equal(2, report.Kpis.AnonymousBenches);
+        // Deux benchs anonymes ne se fondent pas en un même personnage : les trois profils comptent.
+        Assert.Equal(3, report.ItemLevel.Sample);
+        Assert.Equal(680, report.ItemLevel.Average);
+        Assert.Equal("Hyjal (EU)", Assert.Single(report.Realms).Label);
+    }
+
+    [Fact]
     public void Groups_classes_and_specs_by_id_whatever_the_label_language()
     {
         var english = Bench(1, "Alpha", From.AddHours(10));
