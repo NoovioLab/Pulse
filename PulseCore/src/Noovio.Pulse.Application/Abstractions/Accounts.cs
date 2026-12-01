@@ -15,6 +15,19 @@ public interface IAccountStore
 
     /// <summary>Un personnage, seulement s'il appartient au compte (pas d'accès aux personnages des autres).</summary>
     Task<UserCharacter?> GetCharacterAsync(long battleNetId, long characterId, CancellationToken ct);
+
+    /// <summary>
+    /// Droit à l'effacement : le compte, ses personnages et ses analyses partagées (leurs liens cessent de marcher).
+    /// false s'il n'y avait pas de compte.
+    /// </summary>
+    Task<bool> DeleteAsync(long battleNetId, CancellationToken ct);
+
+    /// <summary>
+    /// Durée de conservation : supprime les comptes sans connexion depuis <paramref name="lastLoginBefore"/>, avec leurs
+    /// personnages. Leurs analyses partagées restent en ligne (le lien a pu être donné) mais ne sont plus rattachées à
+    /// aucun compte. Renvoie le nombre de comptes supprimés.
+    /// </summary>
+    Task<int> PurgeInactiveAsync(DateTimeOffset lastLoginBefore, CancellationToken ct);
 }
 
 /// <summary>Personnages d'un compte Battle.net, avec le jeton de l'utilisateur (scope wow.profile).</summary>

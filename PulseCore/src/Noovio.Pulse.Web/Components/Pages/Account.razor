@@ -88,4 +88,18 @@
             </ul>
         </details>
     }
+
+    @* Droit à l'effacement : un vrai formulaire (POST + jeton antiforgery), confirmé par une case à cocher. *@
+    <details class="panel account-delete">
+        <summary>@WebTexts.Account_DeleteTitle</summary>
+        <p class="muted">@WebTexts.Account_DeleteText <a href="/confidentialite">@WebTexts.Consent_Policy</a>.</p>
+        <form method="post" action="compte/supprimer" data-enhance="false">
+            <AntiforgeryToken />
+            <label class="account-delete-confirm">
+                <input type="checkbox" name="confirm" value="oui" required />
+                @WebTexts.Account_DeleteConfirm
+            </label>
+            <button type="submit" class="btn btn-danger">@WebTexts.Account_DeleteButton</button>
+        </form>
+    </details>
 </main>

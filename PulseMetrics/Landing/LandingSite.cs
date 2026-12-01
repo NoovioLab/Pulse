@@ -85,9 +85,12 @@ public static class LandingSite
 
         app.MapStaticAssets();
 
-        // Trois pages, sans routeur Blazor (voir App.Page). /not-found et /Error sont rejouées par les middlewares
+        // Cinq pages, sans routeur Blazor (voir App.Page). /not-found et /Error sont rejouées par les middlewares
         // ci-dessus quelle que soit la méthode : elles gardent le code d'origine (404, 500).
         app.MapGet("/", () => Page<Home>());
+        // Politique de confidentialité de tous les sites : liée depuis le bandeau de consentement et chaque pied de page.
+        app.MapGet("/confidentialite", () => Page<Privacy>());
+        app.MapGet("/mentions-legales", () => Page<LegalNotice>());
         app.Map("/not-found", () => Page<NotFoundPage>());
         app.Map("/Error", () => Page<Error>());
 

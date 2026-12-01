@@ -1,0 +1,68 @@
+@* Mentions légales (LCEN, art. 6), servies par l'accueil (/mentions-legales) et liées depuis le pied de page de chaque
+   site. L'éditeur est une personne physique non professionnelle : son adresse n'est pas publiée, elle est connue de
+   l'hébergeur (LCEN, art. 6-III-2). À revoir quand Noovio deviendra une entreprise (SIREN, adresse, forme). *@
+
+@if (English)
+{
+    <PageTitle>Legal notice · PulseMetrics</PageTitle>
+
+    <main class="shell legal">
+        <article class="panel">
+            <span class="eyebrow">PulseMetrics</span>
+            <h1>Legal notice</h1>
+            <p class="muted">Last updated: @Updated.ToString("MMMM d, yyyy", EnglishCulture).</p>
+
+            <h2>Publisher</h2>
+            <p>pulsemetrics.fr is published by Florian Rampin, a private individual, under the name Noovio.<br />
+                Contact: <a href="mailto:contact@pulsemetrics.fr">contact@pulsemetrics.fr</a></p>
+            <p>As allowed for non-professional publishers (French law no. 2004-575, art. 6-III-2), the publisher's postal address is not published here; it has been provided to the host.</p>
+            <p><strong>Publication director:</strong> Florian Rampin.</p>
+
+            <h2>Host</h2>
+            <p>OVH SAS, 2 rue Kellermann, 59100 Roubaix, France. Phone: 1007.</p>
+
+            <h2>Personal data</h2>
+            <p>How we handle your data, which cookies we use and how to exercise your rights are described in the <a href="/confidentialite">privacy policy</a>.</p>
+
+            <h2>Intellectual property</h2>
+            <p>The source code of PulseMetrics is published on <a href="https://github.com/noovio-software/Pulse" target="_blank" rel="noopener">GitHub</a> under the GNU Affero General Public License v3.</p>
+            <p>World of Warcraft, Battle.net and Blizzard Entertainment are trademarks or registered trademarks of Blizzard Entertainment, Inc. Game data and icons belong to Blizzard Entertainment. PulseMetrics is neither affiliated with nor endorsed by Blizzard. Leaderboards come from Raider.io, tooltips from Wowhead and dungeon routes from Keystone.guru.</p>
+        </article>
+    </main>
+}
+else
+{
+    <PageTitle>Mentions légales · PulseMetrics</PageTitle>
+
+    <main class="shell legal">
+        <article class="panel">
+            <span class="eyebrow">PulseMetrics</span>
+            <h1>Mentions légales</h1>
+            <p class="muted">Dernière mise à jour : @Updated.ToString("d MMMM yyyy", FrenchCulture).</p>
+
+            <h2>Éditeur</h2>
+            <p>pulsemetrics.fr est édité par Florian Rampin, particulier, sous le nom Noovio.<br />
+                Contact : <a href="mailto:contact@pulsemetrics.fr">contact@pulsemetrics.fr</a></p>
+            <p>Conformément à l'article 6-III-2 de la loi n° 2004-575 du 21 juin 2004 pour la confiance dans l'économie numérique, l'éditeur, personne physique non professionnelle, ne publie pas son adresse ; elle a été communiquée à l'hébergeur.</p>
+            <p><strong>Directeur de la publication :</strong> Florian Rampin.</p>
+
+            <h2>Hébergeur</h2>
+            <p>OVH SAS, 2 rue Kellermann, 59100 Roubaix, France. Téléphone : 1007.</p>
+
+            <h2>Données personnelles</h2>
+            <p>Le traitement de vos données, les cookies utilisés et l'exercice de vos droits sont décrits dans la <a href="/confidentialite">politique de confidentialité</a>.</p>
+
+            <h2>Propriété intellectuelle</h2>
+            <p>Le code source de PulseMetrics est publié sur <a href="https://github.com/noovio-software/Pulse" target="_blank" rel="noopener">GitHub</a> sous licence GNU Affero General Public License v3.</p>
+            <p>World of Warcraft, Battle.net et Blizzard Entertainment sont des marques ou des marques déposées de Blizzard Entertainment, Inc. Les données et icônes du jeu appartiennent à Blizzard Entertainment. PulseMetrics n'est ni affilié à Blizzard, ni approuvé par cet éditeur. Les classements proviennent de Raider.io, les infobulles de Wowhead et les routes de donjon de Keystone.guru.</p>
+        </article>
+    </main>
+}
+
+@code {
+    private static readonly DateOnly Updated = new(2026, 12, 1);
+    private static readonly System.Globalization.CultureInfo FrenchCulture = new("fr-FR");
+    private static readonly System.Globalization.CultureInfo EnglishCulture = new("en-GB");
+
+    private static bool English => Ui.CurrentLanguage == "en";
+}

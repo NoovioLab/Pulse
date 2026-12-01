@@ -18,6 +18,18 @@
   <data name="Account_CompareMeta" xml:space="preserve">
     <value>Compare with the {0} meta</value>
   </data>
+  <data name="Account_DeleteButton" xml:space="preserve">
+    <value>Delete my account</value>
+  </data>
+  <data name="Account_DeleteConfirm" xml:space="preserve">
+    <value>I understand this cannot be undone</value>
+  </data>
+  <data name="Account_DeleteText" xml:space="preserve">
+    <value>Your account is deleted from Front, Life and Burst: BattleTag, character list and shared analyses (their links will stop working). Your benches stay in our statistics, but anonymous. You can create an account again at any time by signing in.</value>
+  </data>
+  <data name="Account_DeleteTitle" xml:space="preserve">
+    <value>Delete my account</value>
+  </data>
   <data name="Account_Eligible" xml:space="preserve">
     <value>Characters who can {0}</value>
   </data>
@@ -135,8 +147,14 @@
   <data name="Consent_Body" xml:space="preserve">
     <value>With your consent, our usage statistics keep the analysed character and your Battle.net account, and Wowhead tooltips are loaded (Wowhead may then set its own cookies). Without it, statistics stay anonymous and Wowhead links open without tooltips. Your choice applies to every PulseMetrics tool, and you can change it at the bottom of the page.</value>
   </data>
+  <data name="Consent_LegalNotice" xml:space="preserve">
+    <value>Legal notice</value>
+  </data>
   <data name="Consent_Manage" xml:space="preserve">
     <value>Cookie settings</value>
+  </data>
+  <data name="Consent_Policy" xml:space="preserve">
+    <value>Privacy policy</value>
   </data>
   <data name="Consent_Refuse" xml:space="preserve">
     <value>Decline</value>

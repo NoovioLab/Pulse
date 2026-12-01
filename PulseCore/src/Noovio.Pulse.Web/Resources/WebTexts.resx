@@ -18,6 +18,18 @@
   <data name="Account_CompareMeta" xml:space="preserve">
     <value>Comparer à la méta {0}</value>
   </data>
+  <data name="Account_DeleteButton" xml:space="preserve">
+    <value>Supprimer mon compte</value>
+  </data>
+  <data name="Account_DeleteConfirm" xml:space="preserve">
+    <value>Je comprends que c&apos;est définitif</value>
+  </data>
+  <data name="Account_DeleteText" xml:space="preserve">
+    <value>Ton compte est supprimé de Front, Life et Burst : BattleTag, liste de personnages et analyses partagées (leurs liens cesseront de marcher). Tes benchs restent dans nos statistiques, mais anonymes. Tu peux recréer un compte à tout moment en te reconnectant.</value>
+  </data>
+  <data name="Account_DeleteTitle" xml:space="preserve">
+    <value>Supprimer mon compte</value>
+  </data>
   <data name="Account_Eligible" xml:space="preserve">
     <value>Personnages pouvant {0}</value>
   </data>
@@ -135,8 +147,14 @@
   <data name="Consent_Body" xml:space="preserve">
     <value>Avec ton accord, nos statistiques d'usage gardent le personnage analysé et ton compte Battle.net, et les infobulles Wowhead sont chargées (Wowhead peut alors déposer ses propres cookies). Sans accord, les statistiques restent anonymes et les liens Wowhead s'ouvrent sans infobulle. Ton choix vaut pour tous les outils PulseMetrics, et tu peux le changer en bas de page.</value>
   </data>
+  <data name="Consent_LegalNotice" xml:space="preserve">
+    <value>Mentions légales</value>
+  </data>
   <data name="Consent_Manage" xml:space="preserve">
     <value>Gérer les cookies</value>
+  </data>
+  <data name="Consent_Policy" xml:space="preserve">
+    <value>Politique de confidentialité</value>
   </data>
   <data name="Consent_Refuse" xml:space="preserve">
     <value>Refuser</value>

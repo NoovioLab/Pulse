@@ -1,0 +1,185 @@
+@* Politique de confidentialité de tous les sites PulseMetrics, servie par l'accueil (/confidentialite) et liée depuis le
+   bandeau de consentement et le pied de page de chaque outil. Elle décrit ce que fait le code : à tenir à jour avec lui
+   (VisitorConsent, BenchEvent.Anonymize, AccountErasure, RetentionWorker, PlayerProfile, noms et durées des cookies).
+   Vouvoiement ici, contrairement au reste du site : c'est un texte juridique. *@
+
+@if (English)
+{
+    <PageTitle>Privacy policy · PulseMetrics</PageTitle>
+
+    <main class="shell legal">
+        <article class="panel">
+            <span class="eyebrow">PulseMetrics</span>
+            <h1>Privacy policy</h1>
+            <p class="muted">Last updated: @Updated.ToString("MMMM d, yyyy", EnglishCulture). It covers pulsemetrics.fr and its tools: Alt, Front, Life and Burst.</p>
+
+            <h2>Who we are</h2>
+            <p>PulseMetrics is published by Florian Rampin, a private individual, under the name Noovio. He is responsible for the processing described here (see the <a href="/mentions-legales">legal notice</a>). For any question or request about your data: <a href="mailto:contact@pulsemetrics.fr">contact@pulsemetrics.fr</a>.</p>
+            <p>The sites are hosted by OVH SAS, 2 rue Kellermann, 59100 Roubaix, France.</p>
+
+            <h2>Data about you, when you use the sites</h2>
+            <h3>Your account (Front, Life, Burst)</h3>
+            <p>Signing in is only possible with Battle.net: we never see or store a password. On sign-in, Blizzard sends us your Battle.net id and BattleTag, and the list of your World of Warcraft characters (name, realm, region, class, race, faction, level). We keep them with the dates of your first sign-in, last sign-in and last sync, to show your characters and analyse them. Your Battle.net access token (valid 24 hours) stays in your encrypted sign-in cookie and is never stored on our side.</p>
+            <p><strong>Legal basis:</strong> providing the service you ask for. <strong>Kept:</strong> until you delete your account, and deleted automatically after 13 months without signing in.</p>
+            <p>Signing in is optional: without an account, you can still browse the meta, look up a character and import from the addon. Only the analysis of your own characters requires it.</p>
+
+            <h3>Shared analyses</h3>
+            <p>When you share an analysis, we store a frozen copy of what was displayed (character, realm, gear, stats, talents…) behind a random link that anyone holding it can open. We also keep which account shared it, never displayed.</p>
+            <p><strong>Legal basis:</strong> providing the service you ask for. <strong>Kept:</strong> until you delete your account, which also deletes the links. If your account is deleted after 13 months of inactivity, the links stay online but are no longer tied to any account; write to us to have one removed.</p>
+
+            <h3>Addon imports</h3>
+            <p>The string you paste from the PulseMetrics addon (your character as the game sees it) is kept 7 days, so that the report can be reopened, then deleted. <strong>Legal basis:</strong> providing the service you ask for.</p>
+
+            <h3>Usage statistics</h3>
+            <p>Each analysis ("bench") is recorded to measure how the tools are used and improve them: tool, date, duration, outcome, class, specialization, level, region, and the analysis results (item level, stats, score…).</p>
+            <ul>
+                <li><strong>If you accept</strong> on the cookie banner, the bench also keeps your Battle.net id and the analysed character's name and realm. Legal basis: your consent. These details are removed after 13 months: the bench then becomes anonymous.</li>
+                <li><strong>If you decline</strong>, the bench is recorded without account, realm or character name, and nothing links it to you.</li>
+            </ul>
+
+            <h3>Alt</h3>
+            <p>The characters you follow on Alt are remembered in your browser's local storage, on your device only: we do not store them. To display them, our server asks Blizzard and Raider.io for their public game data.</p>
+
+            <h3>Server logs</h3>
+            <p>Like any website, our web server logs requests (IP address, page, date and time, browser) to keep the service secure and working. <strong>Legal basis:</strong> our legitimate interest in protecting the service. <strong>Kept:</strong> 14 days.</p>
+
+            <h2>Data about players, taken from public sources</h2>
+            <p>To build the meta, we read the public Mythic+ leaderboards of Raider.io, then the public profiles of the best players on the Blizzard API. For the top 100 players of each specialization we keep: character name, realm, region, Raider.io profile link, best key and score, item level, gear, stats and talents. Some of these players are shown on the sites (for example the highest key of the top).</p>
+            <p>When a visitor looks up a character by name, its public profile is read from Blizzard and Raider.io to analyse it, and is not stored beyond the usage statistics described above.</p>
+            <p><strong>Purpose:</strong> describing what the best players play. <strong>Legal basis:</strong> our legitimate interest, limited to public game data. <strong>Kept:</strong> replaced at every update (several times a day) and for the current season only. If you are one of these players, you can object at any time by writing to <a href="mailto:contact@pulsemetrics.fr">contact@pulsemetrics.fr</a>: your character will be excluded from our data.</p>
+
+            <h2>Cookies and similar storage</h2>
+            <div class="legal-table">
+                <table>
+                    <thead><tr><th>Name</th><th>Purpose</th><th>Duration</th><th>Consent</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>frontpulse.auth</code>, <code>lifepulse.auth</code>, <code>burstpulse.auth</code></td><td>Your sign-in on each tool (encrypted)</td><td>30 days, renewed while you use the tool</td><td>Not needed (essential)</td></tr>
+                        <tr><td><code>.AspNetCore.Correlation.*</code></td><td>Securing the Battle.net sign-in</td><td>A few minutes</td><td>Not needed (essential)</td></tr>
+                        <tr><td><code>.AspNetCore.Antiforgery.*</code></td><td>Protecting forms against forgery</td><td>Browser session</td><td>Not needed (essential)</td></tr>
+                        <tr><td><code>.AspNetCore.Culture</code></td><td>Your language (French or English)</td><td>1 year</td><td>Not needed (preference you set)</td></tr>
+                        <tr><td><code>pulse.consent</code></td><td>Your choice on the cookie banner</td><td>6 months</td><td>Not needed (records your choice)</td></tr>
+                        <tr><td>Wowhead cookies</td><td>Item and spell tooltips, set by Wowhead (wowhead.com, zamimg.com)</td><td>Set by Wowhead</td><td><strong>Only if you accept</strong></td></tr>
+                        <tr><td>Local storage (Alt)</td><td>The characters you follow</td><td>Until you clear it</td><td>Not needed (feature you use)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>Fonts are served by our own server: no request is sent to Google. You can change your choice at any time with the "Cookie settings" link at the bottom of every page.</p>
+
+            <h2>Who receives data</h2>
+            <ul>
+                <li><strong>Blizzard Entertainment</strong>: you sign in on Battle.net, and we query the Blizzard API for your characters and for the characters analysed.</li>
+                <li><strong>Raider.io</strong>: we ask for leaderboards and for the Mythic+ profile of the analysed character (region, realm, name).</li>
+                <li><strong>Wowhead</strong>: only if you accept, your browser loads their tooltips and receives your IP address.</li>
+                <li><strong>OVH</strong>, our host, stores the data on our behalf, in France.</li>
+            </ul>
+            <p>Nothing is sold and there is no advertising.</p>
+
+            <h2>Transfers outside the European Union</h2>
+            <p>Blizzard Entertainment, Raider.io and Wowhead are based in the United States. We only send them character names and realms (public game data), never your Battle.net id or BattleTag. Your Battle.net sign-in itself takes place on Blizzard's site, under Blizzard's privacy policy. Wowhead receives your IP address only if you accept its tooltips.</p>
+
+            <h2>Automated decisions</h2>
+            <p>The analyses compare a character with the best players to suggest improvements. No decision producing legal effects or significantly affecting you is taken automatically, and there is no profiling.</p>
+
+            <h2>Your rights</h2>
+            <p>You can access your data, correct or delete it, object to or restrict its use, receive it in a portable format, and withdraw your consent at any time (cookie settings link), without affecting what was done before. To delete everything at once, use <strong>Delete my account</strong> on the account page of any tool: the account is deleted from Front, Life and Burst, and your benches become anonymous. For anything else, write to <a href="mailto:contact@pulsemetrics.fr">contact@pulsemetrics.fr</a>; we answer within one month.</p>
+            <p>If you think your rights are not respected, you can file a complaint with the CNIL, 3 place de Fontenoy, 75007 Paris (<a href="https://www.cnil.fr" target="_blank" rel="noopener">cnil.fr</a>).</p>
+
+            <h2>Changes</h2>
+            <p>This policy follows the evolution of the sites. The date at the top shows the last update; any significant change will be announced on the sites.</p>
+        </article>
+    </main>
+}
+else
+{
+    <PageTitle>Politique de confidentialité · PulseMetrics</PageTitle>
+
+    <main class="shell legal">
+        <article class="panel">
+            <span class="eyebrow">PulseMetrics</span>
+            <h1>Politique de confidentialité</h1>
+            <p class="muted">Dernière mise à jour : @Updated.ToString("d MMMM yyyy", FrenchCulture). Elle couvre pulsemetrics.fr et ses outils : Alt, Front, Life et Burst.</p>
+
+            <h2>Responsable du traitement</h2>
+            <p>PulseMetrics est édité par Florian Rampin, particulier, sous le nom Noovio. Il est responsable des traitements décrits ici (voir les <a href="/mentions-legales">mentions légales</a>). Pour toute question ou demande concernant vos données : <a href="mailto:contact@pulsemetrics.fr">contact@pulsemetrics.fr</a>.</p>
+            <p>Les sites sont hébergés par OVH SAS, 2 rue Kellermann, 59100 Roubaix, France.</p>
+
+            <h2>Les données vous concernant, lorsque vous utilisez les sites</h2>
+            <h3>Votre compte (Front, Life, Burst)</h3>
+            <p>La connexion se fait uniquement par Battle.net : nous ne voyons ni ne stockons aucun mot de passe. À la connexion, Blizzard nous transmet votre identifiant Battle.net, votre BattleTag et la liste de vos personnages World of Warcraft (nom, royaume, région, classe, race, faction, niveau). Nous les conservons avec les dates de première connexion, de dernière connexion et de dernière synchronisation, afin d'afficher vos personnages et de les analyser. Votre jeton d'accès Battle.net (valable 24 heures) reste dans votre cookie de connexion chiffré et n'est jamais enregistré chez nous.</p>
+            <p><strong>Base légale :</strong> l'exécution du service que vous demandez. <strong>Conservation :</strong> jusqu'à la suppression de votre compte, et suppression automatique après 13 mois sans connexion.</p>
+            <p>La connexion est facultative : sans compte, vous pouvez consulter la méta, rechercher un personnage et importer depuis l'addon. Seule l'analyse de vos propres personnages la nécessite.</p>
+
+            <h3>Analyses partagées</h3>
+            <p>Lorsque vous partagez une analyse, nous enregistrons une copie figée de ce qui était affiché (personnage, royaume, équipement, caractéristiques, talents…) derrière un lien aléatoire que toute personne qui le reçoit peut ouvrir. Nous conservons aussi le compte qui l'a partagée, sans jamais l'afficher.</p>
+            <p><strong>Base légale :</strong> l'exécution du service que vous demandez. <strong>Conservation :</strong> jusqu'à la suppression de votre compte, qui supprime aussi les liens. Si votre compte est supprimé après 13 mois d'inactivité, les liens restent en ligne mais ne sont plus rattachés à aucun compte ; écrivez-nous pour en faire retirer un.</p>
+
+            <h3>Imports depuis l'addon</h3>
+            <p>La chaîne que vous collez depuis l'addon PulseMetrics (votre personnage tel que le jeu le voit) est conservée 7 jours, pour que le rapport puisse être rouvert, puis supprimée. <strong>Base légale :</strong> l'exécution du service que vous demandez.</p>
+
+            <h3>Statistiques d'usage</h3>
+            <p>Chaque analyse (« bench ») est enregistrée pour mesurer l'usage des outils et les améliorer : outil, date, durée, issue, classe, spécialisation, niveau, région et résultats de l'analyse (niveau d'objet, caractéristiques, note…).</p>
+            <ul>
+                <li><strong>Si vous acceptez</strong> sur le bandeau des cookies, le bench conserve aussi votre identifiant Battle.net ainsi que le nom et le royaume du personnage analysé. Base légale : votre consentement. Ces informations sont retirées au bout de 13 mois : le bench devient alors anonyme.</li>
+                <li><strong>Si vous refusez</strong>, le bench est enregistré sans compte, sans royaume ni nom de personnage, et rien ne permet de le relier à vous.</li>
+            </ul>
+
+            <h3>Alt</h3>
+            <p>Les personnages que vous suivez sur Alt sont mémorisés dans le stockage local de votre navigateur, sur votre appareil uniquement : nous ne les enregistrons pas. Pour les afficher, notre serveur demande leurs données de jeu publiques à Blizzard et Raider.io.</p>
+
+            <h3>Journaux du serveur</h3>
+            <p>Comme tout site web, notre serveur garde la trace des requêtes (adresse IP, page, date et heure, navigateur) pour assurer la sécurité et le bon fonctionnement du service. <strong>Base légale :</strong> notre intérêt légitime à protéger le service. <strong>Conservation :</strong> 14 jours.</p>
+
+            <h2>Les données de joueurs issues de sources publiques</h2>
+            <p>Pour établir la méta, nous lisons les classements Mythique+ publics de Raider.io, puis les profils publics des meilleurs joueurs sur l'API Blizzard. Pour les 100 meilleurs joueurs de chaque spécialisation, nous conservons : nom du personnage, royaume, région, lien vers le profil Raider.io, meilleure clé et score, niveau d'objet, équipement, caractéristiques et talents. Certains de ces joueurs sont cités sur les sites (par exemple la plus haute clé du top).</p>
+            <p>Lorsqu'un visiteur recherche un personnage par son nom, son profil public est lu chez Blizzard et Raider.io pour l'analyser, sans être conservé au-delà des statistiques d'usage décrites plus haut.</p>
+            <p><strong>Finalité :</strong> décrire ce que jouent les meilleurs joueurs. <strong>Base légale :</strong> notre intérêt légitime, limité à des données de jeu publiques. <strong>Conservation :</strong> remplacées à chaque mise à jour (plusieurs fois par jour) et pour la saison en cours uniquement. Si vous êtes l'un de ces joueurs, vous pouvez vous y opposer à tout moment en écrivant à <a href="mailto:contact@pulsemetrics.fr">contact@pulsemetrics.fr</a> : votre personnage sera exclu de nos données.</p>
+
+            <h2>Cookies et stockage local</h2>
+            <div class="legal-table">
+                <table>
+                    <thead><tr><th>Nom</th><th>Rôle</th><th>Durée</th><th>Consentement</th></tr></thead>
+                    <tbody>
+                        <tr><td><code>frontpulse.auth</code>, <code>lifepulse.auth</code>, <code>burstpulse.auth</code></td><td>Votre connexion à chaque outil (chiffrée)</td><td>30 jours, prolongés tant que vous utilisez l'outil</td><td>Non requis (indispensable)</td></tr>
+                        <tr><td><code>.AspNetCore.Correlation.*</code></td><td>Sécurisation de la connexion Battle.net</td><td>Quelques minutes</td><td>Non requis (indispensable)</td></tr>
+                        <tr><td><code>.AspNetCore.Antiforgery.*</code></td><td>Protection des formulaires contre la falsification</td><td>Session du navigateur</td><td>Non requis (indispensable)</td></tr>
+                        <tr><td><code>.AspNetCore.Culture</code></td><td>Votre langue (français ou anglais)</td><td>1 an</td><td>Non requis (préférence que vous choisissez)</td></tr>
+                        <tr><td><code>pulse.consent</code></td><td>Votre choix sur le bandeau des cookies</td><td>6 mois</td><td>Non requis (enregistre votre choix)</td></tr>
+                        <tr><td>Cookies Wowhead</td><td>Infobulles des objets et des sorts, déposés par Wowhead (wowhead.com, zamimg.com)</td><td>Fixée par Wowhead</td><td><strong>Seulement si vous acceptez</strong></td></tr>
+                        <tr><td>Stockage local (Alt)</td><td>Les personnages que vous suivez</td><td>Jusqu'à ce que vous l'effaciez</td><td>Non requis (fonction que vous utilisez)</td></tr>
+                    </tbody>
+                </table>
+            </div>
+            <p>Les polices sont servies par notre propre serveur : aucune requête ne part vers Google. Vous pouvez modifier votre choix à tout moment avec le lien « Gérer les cookies » en bas de chaque page.</p>
+
+            <h2>Destinataires</h2>
+            <ul>
+                <li><strong>Blizzard Entertainment</strong> : vous vous connectez sur Battle.net, et nous interrogeons l'API Blizzard pour vos personnages et pour les personnages analysés.</li>
+                <li><strong>Raider.io</strong> : nous demandons les classements et le profil Mythique+ du personnage analysé (région, royaume, nom).</li>
+                <li><strong>Wowhead</strong> : seulement si vous acceptez, votre navigateur charge leurs infobulles et leur transmet votre adresse IP.</li>
+                <li><strong>OVH</strong>, notre hébergeur, stocke les données pour notre compte, en France.</li>
+            </ul>
+            <p>Aucune donnée n'est vendue, et il n'y a pas de publicité.</p>
+
+            <h2>Transferts hors de l'Union européenne</h2>
+            <p>Blizzard Entertainment, Raider.io et Wowhead sont établis aux États-Unis. Nous ne leur transmettons que des noms et royaumes de personnages (données de jeu publiques), jamais votre identifiant Battle.net ni votre BattleTag. Votre connexion Battle.net elle-même se fait sur le site de Blizzard, selon sa propre politique de confidentialité. Wowhead ne reçoit votre adresse IP que si vous acceptez ses infobulles.</p>
+
+            <h2>Décisions automatisées</h2>
+            <p>Les analyses comparent un personnage aux meilleurs joueurs pour suggérer des améliorations. Aucune décision produisant des effets juridiques ou vous affectant de manière significative n'est prise automatiquement, et il n'y a pas de profilage.</p>
+
+            <h2>Vos droits</h2>
+            <p>Vous pouvez accéder à vos données, les rectifier ou les effacer, vous opposer à leur utilisation ou en demander la limitation, les recevoir dans un format portable, et retirer votre consentement à tout moment (lien « Gérer les cookies »), sans effet sur ce qui a été fait auparavant. Pour tout effacer d'un coup, utilisez <strong>Supprimer mon compte</strong> sur la page du compte de n'importe quel outil : le compte est supprimé de Front, Life et Burst, et vos benchs deviennent anonymes. Pour toute autre demande, écrivez à <a href="mailto:contact@pulsemetrics.fr">contact@pulsemetrics.fr</a> ; nous répondons sous un mois.</p>
+            <p>Si vous estimez que vos droits ne sont pas respectés, vous pouvez adresser une réclamation à la CNIL, 3 place de Fontenoy, 75007 Paris (<a href="https://www.cnil.fr" target="_blank" rel="noopener">cnil.fr</a>).</p>
+
+            <h2>Modifications</h2>
+            <p>Cette politique suit l'évolution des sites. La date en haut de page indique la dernière mise à jour ; toute modification importante sera signalée sur les sites.</p>
+        </article>
+    </main>
+}
+
+@code {
+    private static readonly DateOnly Updated = new(2026, 12, 1);
+    private static readonly System.Globalization.CultureInfo FrenchCulture = new("fr-FR");
+    private static readonly System.Globalization.CultureInfo EnglishCulture = new("en-GB");
+
+    private static bool English => Ui.CurrentLanguage == "en";
+}

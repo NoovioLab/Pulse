@@ -1,4 +1,7 @@
-@* Rouvre le bandeau de consentement (consent.js) : le choix se change aussi simplement qu'il s'est fait. *@
+@* Pied de page de chaque site : la politique de confidentialité (servie par l'accueil, à la racine du domaine) et la
+   réouverture du bandeau de consentement (consent.js), pour changer son choix aussi simplement qu'il s'est fait. *@
 @namespace Noovio.Pulse.Web.Consent
 @using Noovio.Pulse.Web.Resources
+<a class="consent-link" href="/mentions-legales">@WebTexts.Consent_LegalNotice</a>
+<a class="consent-link" href="/confidentialite">@WebTexts.Consent_Policy</a>
 <button type="button" class="consent-link" data-consent-open>@WebTexts.Consent_Manage</button>

@@ -14,6 +14,8 @@ using Noovio.Pulse.Usage;
 using Noovio.Pulse.Web.Auth;
 using Noovio.Pulse.Web.Components;
 using Noovio.Pulse.Web.Consent;
+using Noovio.Pulse.Web.Privacy;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Noovio.Pulse.Web.Localization;
 using Noovio.Pulse.Web.ShareCard;
 
@@ -50,7 +52,11 @@ public static class PulseSite
         if (workers)
         {
             builder.Services.AddPulseWorkers(pulse);
+            // Durées de conservation de la politique de confidentialité (comptes inactifs, benchs anciens).
+            builder.Services.AddHostedService<RetentionWorker>();
         }
+        // « Supprimer mon compte » efface le compte de tous les outils : l'hôte partage une seule instance entre eux.
+        builder.Services.TryAddSingleton<AccountErasure>();
         builder.Services.AddBattleNetAuthentication(builder.Configuration, pulse);
         builder.Services.AddPulseAdmin(builder.Configuration);
         // Chaque bench est écrit dans la base d'usage commune, lue par PulseAdmin (sans chaîne PulseUsage : rien n'est écrit).
@@ -73,6 +79,7 @@ public static class PulseSite
 
         var app = builder.Build();
         PulseWorker.LogConfigurationWarnings(app.Services, pulse);
+        app.Services.GetRequiredService<AccountErasure>().Register(app.Services);
 
         app.UseForwardedHeaders();
         // Avant tout le reste : les pages, l'API et le circuit Blazor (fixé à sa connexion) prennent la langue du visiteur.

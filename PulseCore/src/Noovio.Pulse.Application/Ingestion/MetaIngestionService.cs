@@ -25,6 +25,16 @@ public sealed class IngestionOptions
     public int CandidatesPerSpec { get; set; } = 130;
 
     public int MaxParallelism { get; set; } = 8;
+
+    /// <summary>
+    /// Joueurs qui se sont opposés à figurer dans nos données (politique de confidentialité) : « région/royaume/nom »,
+    /// ex. « eu/hyjal/Pyromane », sans distinction de casse. Lus dans <c>Privacy:ExcludedCharacters</c>, commun aux outils.
+    /// </summary>
+    public List<string> ExcludedCharacters { get; set; } = [];
+
+    /// <summary>Le joueur s'est opposé à figurer dans nos données.</summary>
+    public bool IsExcluded(LeaderboardPlayer player) =>
+        ExcludedCharacters.Contains($"{player.Region}/{player.RealmSlug}/{player.Name}", StringComparer.OrdinalIgnoreCase);
 }
 
 public sealed record SpecIngestionResult(WowSpec Spec, int Candidates, int Profiles);
@@ -58,7 +68,8 @@ public sealed class MetaIngestionService(
         foreach (var info in role.Specs)
         {
             progress?.SpecStarted(info.Spec);
-            var players = candidates.GetValueOrDefault(info.Spec) ?? [];
+            // Droit d'opposition : un joueur exclu n'est ni lu chez Blizzard, ni enregistré, ni compté dans la méta.
+            var players = (candidates.GetValueOrDefault(info.Spec) ?? []).Where(p => !_options.IsExcluded(p)).ToList();
             var profiles = await ResolveAsync(season, info.Spec, players, progress, ct);
             results.Add(new SpecIngestionResult(info.Spec, players.Count, profiles.Count));
 

@@ -76,6 +76,42 @@ namespace Noovio.Pulse.Web.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Supprimer mon compte.
+        /// </summary>
+        internal static string Account_DeleteButton {
+            get {
+                return ResourceManager.GetString("Account_DeleteButton", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Je comprends que c&apos;est définitif.
+        /// </summary>
+        internal static string Account_DeleteConfirm {
+            get {
+                return ResourceManager.GetString("Account_DeleteConfirm", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Ton compte est supprimé de Front, Life et Burst : BattleTag, liste de personnage [rest of string was truncated]&quot;;.
+        /// </summary>
+        internal static string Account_DeleteText {
+            get {
+                return ResourceManager.GetString("Account_DeleteText", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Supprimer mon compte.
+        /// </summary>
+        internal static string Account_DeleteTitle {
+            get {
+                return ResourceManager.GetString("Account_DeleteTitle", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Personnages pouvant {0}.
         /// </summary>
         internal static string Account_Eligible {
@@ -427,6 +463,15 @@ namespace Noovio.Pulse.Web.Resources {
         }
 
         /// <summary>
+        ///   Looks up a localized string similar to Mentions légales.
+        /// </summary>
+        internal static string Consent_LegalNotice {
+            get {
+                return ResourceManager.GetString("Consent_LegalNotice", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Gérer les cookies.
         /// </summary>
         internal static string Consent_Manage {
@@ -435,6 +480,15 @@ namespace Noovio.Pulse.Web.Resources {
             }
         }
 
+        /// <summary>
+        ///   Looks up a localized string similar to Politique de confidentialité.
+        /// </summary>
+        internal static string Consent_Policy {
+            get {
+                return ResourceManager.GetString("Consent_Policy", resourceCulture);
+            }
+        }
+        
         /// <summary>
         ///   Looks up a localized string similar to Refuser.
         /// </summary>

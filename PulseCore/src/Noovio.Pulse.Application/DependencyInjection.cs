@@ -18,6 +18,9 @@ public static class DependencyInjection
         services.AddSingleton(app.Role);
         services.Configure<MetaOptions>(configuration.GetSection($"{app.Name}:{MetaOptions.SectionName}"));
         services.Configure<IngestionOptions>(configuration.GetSection($"{app.Name}:{IngestionOptions.SectionName}"));
+        // Une seule liste d'opposition pour tous les outils.
+        services.PostConfigure<IngestionOptions>(o =>
+            o.ExcludedCharacters.AddRange(configuration.GetSection("Privacy:ExcludedCharacters").Get<string[]>() ?? []));
 
         services.TryAddSingleton(TimeProvider.System);
         services.AddSingleton<MetaAggregatorService>();

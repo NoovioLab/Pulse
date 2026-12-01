@@ -3,6 +3,7 @@ using Noovio.Pulse.Infrastructure;
 using Noovio.Pulse.Infrastructure.Hosting;
 using Noovio.Pulse.Infrastructure.Http;
 using Noovio.Pulse.Web;
+using Noovio.Pulse.Web.Privacy;
 using PulseMetrics.Alt;
 using PulseMetrics.Burst;
 using PulseMetrics.Burst.Persistence;
@@ -43,6 +44,8 @@ foreach (var (prefix, pulse, build) in pulseTools)
             var first = pulseApps[0].App.Services;
             builder.Services.AddSingleton(first.GetRequiredService<BlizzardRateLimiter>());
             builder.Services.AddSingleton(first.GetRequiredService<RaiderIoRateLimiter>());
+            // « Supprimer mon compte » sur un outil efface le compte des trois.
+            builder.Services.AddSingleton(first.GetRequiredService<AccountErasure>());
         }
         return build(builder, pulse, workers);
     });

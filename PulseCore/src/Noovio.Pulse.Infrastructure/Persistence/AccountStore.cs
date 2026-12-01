@@ -39,6 +39,28 @@ public sealed class AccountStore(PulseDbContext db, TimeProvider time) : IAccoun
             .Include(a => a.Characters)
             .FirstOrDefaultAsync(a => a.BattleNetId == battleNetId, ct);
 
+    public async Task<bool> DeleteAsync(long battleNetId, CancellationToken ct)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        await db.SharedAnalyses.Where(s => s.BattleNetId == battleNetId).ExecuteDeleteAsync(ct);
+        // Les personnages partent avec le compte (suppression en cascade).
+        var deleted = await db.UserAccounts.Where(a => a.BattleNetId == battleNetId).ExecuteDeleteAsync(ct);
+        await transaction.CommitAsync(ct);
+        return deleted > 0;
+    }
+
+    public async Task<int> PurgeInactiveAsync(DateTimeOffset lastLoginBefore, CancellationToken ct)
+    {
+        await using var transaction = await db.Database.BeginTransactionAsync(ct);
+        var inactive = db.UserAccounts.Where(a => a.LastLoginAtUtc < lastLoginBefore).Select(a => a.BattleNetId);
+        // 0 : aucun compte Battle.net n'a cet identifiant.
+        await db.SharedAnalyses.Where(s => inactive.Contains(s.BattleNetId))
+            .ExecuteUpdateAsync(s => s.SetProperty(a => a.BattleNetId, 0L), ct);
+        var deleted = await db.UserAccounts.Where(a => a.LastLoginAtUtc < lastLoginBefore).ExecuteDeleteAsync(ct);
+        await transaction.CommitAsync(ct);
+        return deleted;
+    }
+
     public Task<UserCharacter?> GetCharacterAsync(long battleNetId, long characterId, CancellationToken ct) =>
         db.UserCharacters.AsNoTracking()
             .Where(c => c.Id == characterId && db.UserAccounts.Any(a => a.Id == c.AccountId && a.BattleNetId == battleNetId))

@@ -5,6 +5,8 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authentication.OAuth;
+using Microsoft.AspNetCore.Mvc;
+using Noovio.Pulse.Web.Privacy;
 using Noovio.Pulse.Application.Accounts;
 using Noovio.Pulse.Domain.Roles;
 using Noovio.Pulse.Infrastructure.Blizzard;
@@ -107,6 +109,20 @@ public static class BattleNetAuthentication
             }
 
             return Results.Redirect(context.Request.PathBase.Add("/compte"));
+        }).RequireAuthorization();
+
+        // Droit à l'effacement : formulaire de la page du compte (jeton antiforgery vérifié, car lu depuis le formulaire).
+        // Le compte disparaît des trois outils, ses benchs deviennent anonymes, puis la session est fermée.
+        account.MapPost("/supprimer", async ([FromForm] string? confirm, HttpContext context, AccountErasure erasure, CancellationToken ct) =>
+        {
+            if (confirm != "oui" || context.User.BattleNetId() is not { } id)
+            {
+                return Results.Redirect(context.Request.PathBase.Add("/compte"));
+            }
+
+            await erasure.EraseAsync(id, ct);
+            await context.SignOutAsync(CookieAuthenticationDefaults.AuthenticationScheme);
+            return Results.Redirect(context.Request.PathBase.Add("/"));
         }).RequireAuthorization();
 
         return app;
