@@ -10,6 +10,46 @@
         <span class="brand-tag">@Ui.F(WebTexts.TopBar_Tagline, Site.Words.Noun)</span>
     </a>
 
+    <details class="tool-switcher">
+        <summary class="tool-switcher-toggle" aria-label="@WebTexts.ToolMenu_Label">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" />
+            </svg>
+            <span>@WebTexts.ToolMenu_Label</span>
+            <svg class="tool-switcher-chevron" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6" /></svg>
+        </summary>
+        <nav class="tool-switcher-panel" aria-label="@WebTexts.ToolMenu_Label">
+            @if (Site.Slug != "alt")
+            {
+                <a class="tool-switcher-card tool-alt" href="/alt/">
+                    <img class="tool-switcher-icon" src="/alt/favicon.svg" alt="" width="36" height="36" loading="lazy" />
+                    <span><strong>Alt</strong><small>@WebTexts.ToolMenu_Alt</small></span>
+                </a>
+            }
+            @if (Site.Slug != "front")
+            {
+                <a class="tool-switcher-card tool-front" href="/front/">
+                    <img class="tool-switcher-icon" src="/front/favicon.svg" alt="" width="36" height="36" loading="lazy" />
+                    <span><strong>Front</strong><small>@WebTexts.ToolMenu_Front</small></span>
+                </a>
+            }
+            @if (Site.Slug != "life")
+            {
+                <a class="tool-switcher-card tool-life" href="/life/">
+                    <img class="tool-switcher-icon" src="/life/favicon.svg" alt="" width="36" height="36" loading="lazy" />
+                    <span><strong>Life</strong><small>@WebTexts.ToolMenu_Life</small></span>
+                </a>
+            }
+            @if (Site.Slug != "burst")
+            {
+                <a class="tool-switcher-card tool-burst" href="/burst/">
+                    <img class="tool-switcher-icon" src="/burst/favicon.svg" alt="" width="36" height="36" loading="lazy" />
+                    <span><strong>Burst</strong><small>@WebTexts.ToolMenu_Burst</small></span>
+                </a>
+            }
+        </nav>
+    </details>
+
     @if (Site.HasDungeonRoutes)
     {
         <a class="topbar-link @(RoutesActive ? "is-active" : null)" href="routes" aria-current="@(RoutesActive ? "page" : null)">

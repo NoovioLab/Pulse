@@ -161,6 +161,77 @@ h1:focus { outline: none; }
     text-transform: uppercase;
 }
 
+/* Navigation entre les outils */
+.tool-switcher { position: relative; flex: none; }
+.tool-switcher-toggle {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 0 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: 10px;
+    color: var(--text);
+    background: rgba(77, 255, 136, 0.06);
+    cursor: pointer;
+    list-style: none;
+    user-select: none;
+}
+.tool-switcher-toggle::-webkit-details-marker { display: none; }
+.tool-switcher-toggle:hover { border-color: var(--venom); }
+.tool-switcher-toggle:focus-visible { outline: 2px solid var(--venom); outline-offset: 2px; }
+.tool-switcher-chevron { color: var(--text-dim); transition: transform 0.15s; }
+.tool-switcher[open] .tool-switcher-chevron { transform: rotate(180deg); }
+.tool-switcher-panel {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    width: min(460px, calc(100vw - 32px));
+    padding: 10px;
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius);
+    background: var(--panel-solid);
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6), 0 0 24px var(--venom-glow);
+}
+.tool-switcher-card {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    padding: 10px;
+    border: 1px solid color-mix(in srgb, var(--tool-color) 28%, var(--line));
+    border-radius: 10px;
+    color: var(--text);
+    background: color-mix(in srgb, var(--tool-color) 5%, transparent);
+}
+.tool-switcher-card:hover, .tool-switcher-card:focus-visible {
+    text-decoration: none;
+    color: var(--text);
+    border-color: var(--tool-color);
+    background: color-mix(in srgb, var(--tool-color) 11%, transparent);
+}
+.tool-switcher-card:focus-visible { outline: 2px solid var(--tool-color); outline-offset: 1px; }
+.tool-switcher-card.tool-alt { --tool-color: #4DFF88; }
+.tool-switcher-card.tool-front { --tool-color: #F59E0B; }
+.tool-switcher-card.tool-life { --tool-color: #4FA8F7; }
+.tool-switcher-card.tool-burst { --tool-color: #A78BFA; }
+.tool-switcher-icon {
+    display: block;
+    flex: none;
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    border: 1px solid color-mix(in srgb, var(--tool-color) 40%, var(--line));
+    background: color-mix(in srgb, var(--tool-color) 10%, transparent);
+}
+.tool-switcher-card > span:last-child { display: flex; flex-direction: column; min-width: 0; }
+.tool-switcher-card strong { color: var(--tool-color); font-family: var(--font-title); font-size: 0.9rem; }
+.tool-switcher-card small { color: var(--text-dim); font-size: 0.72rem; line-height: 1.35; }
+
 .shell {
     max-width: 1600px;
     margin: 0 auto;

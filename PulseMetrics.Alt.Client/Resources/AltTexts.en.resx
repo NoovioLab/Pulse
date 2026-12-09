@@ -522,4 +522,16 @@
   <data name="Time_MinutesAgo" xml:space="preserve">
     <value>{0} min ago</value>
   </data>
+  <data name="ToolMenu_Label" xml:space="preserve">
+    <value>Other tools</value>
+  </data>
+  <data name="ToolMenu_Front" xml:space="preserve">
+    <value>Mythic+ meta and routes for tanks</value>
+  </data>
+  <data name="ToolMenu_Life" xml:space="preserve">
+    <value>Mythic+ meta for healers</value>
+  </data>
+  <data name="ToolMenu_Burst" xml:space="preserve">
+    <value>Mythic+ meta for DPS</value>
+  </data>
 </root>

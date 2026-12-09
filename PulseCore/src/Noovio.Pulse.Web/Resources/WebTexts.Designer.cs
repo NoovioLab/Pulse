@@ -3656,6 +3656,36 @@ namespace Noovio.Pulse.Web.Resources {
                 return ResourceManager.GetString("TopBar_Tagline", resourceCulture);
             }
         }
+
+        internal static string ToolMenu_Label {
+            get {
+                return ResourceManager.GetString("ToolMenu_Label", resourceCulture);
+            }
+        }
+
+        internal static string ToolMenu_Alt {
+            get {
+                return ResourceManager.GetString("ToolMenu_Alt", resourceCulture);
+            }
+        }
+
+        internal static string ToolMenu_Front {
+            get {
+                return ResourceManager.GetString("ToolMenu_Front", resourceCulture);
+            }
+        }
+
+        internal static string ToolMenu_Life {
+            get {
+                return ResourceManager.GetString("ToolMenu_Life", resourceCulture);
+            }
+        }
+
+        internal static string ToolMenu_Burst {
+            get {
+                return ResourceManager.GetString("ToolMenu_Burst", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Looks up a localized string similar to {0} boss.
