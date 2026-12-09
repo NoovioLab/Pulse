@@ -671,6 +671,30 @@ namespace PulseMetrics.Landing.Resources {
                 return ResourceManager.GetString("Nav_Tools", resourceCulture);
             }
         }
+
+        internal static string ToolMenu_Alt {
+            get {
+                return ResourceManager.GetString("ToolMenu_Alt", resourceCulture);
+            }
+        }
+
+        internal static string ToolMenu_Front {
+            get {
+                return ResourceManager.GetString("ToolMenu_Front", resourceCulture);
+            }
+        }
+
+        internal static string ToolMenu_Life {
+            get {
+                return ResourceManager.GetString("ToolMenu_Life", resourceCulture);
+            }
+        }
+
+        internal static string ToolMenu_Burst {
+            get {
+                return ResourceManager.GetString("ToolMenu_Burst", resourceCulture);
+            }
+        }
         
         /// <summary>
         ///   Recherche une chaîne localisée semblable à Introuvable.

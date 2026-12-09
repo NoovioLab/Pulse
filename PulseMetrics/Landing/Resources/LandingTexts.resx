@@ -216,6 +216,18 @@
   <data name="Nav_Tools" xml:space="preserve">
     <value>Outils</value>
   </data>
+  <data name="ToolMenu_Alt" xml:space="preserve">
+    <value>Tous tes personnages, clés et coffre</value>
+  </data>
+  <data name="ToolMenu_Front" xml:space="preserve">
+    <value>Méta et routes Mythique+ pour tanks</value>
+  </data>
+  <data name="ToolMenu_Life" xml:space="preserve">
+    <value>Méta Mythique+ pour soigneurs</value>
+  </data>
+  <data name="ToolMenu_Burst" xml:space="preserve">
+    <value>Méta Mythique+ pour DPS</value>
+  </data>
   <data name="NotFound_Heading" xml:space="preserve">
     <value>Introuvable</value>
   </data>

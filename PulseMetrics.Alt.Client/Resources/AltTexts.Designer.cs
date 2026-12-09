@@ -1586,5 +1586,29 @@ namespace PulseMetrics.Alt.Client.Resources {
                 return ResourceManager.GetString("Time_MinutesAgo", resourceCulture);
             }
         }
+
+        public static string ToolMenu_Label {
+            get {
+                return ResourceManager.GetString("ToolMenu_Label", resourceCulture);
+            }
+        }
+
+        public static string ToolMenu_Front {
+            get {
+                return ResourceManager.GetString("ToolMenu_Front", resourceCulture);
+            }
+        }
+
+        public static string ToolMenu_Life {
+            get {
+                return ResourceManager.GetString("ToolMenu_Life", resourceCulture);
+            }
+        }
+
+        public static string ToolMenu_Burst {
+            get {
+                return ResourceManager.GetString("ToolMenu_Burst", resourceCulture);
+            }
+        }
     }
 }

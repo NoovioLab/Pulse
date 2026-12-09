@@ -1212,6 +1212,21 @@
   <data name="TopBar_Tagline" xml:space="preserve">
     <value>Mythic+ {0} meta</value>
   </data>
+  <data name="ToolMenu_Label" xml:space="preserve">
+    <value>Other tools</value>
+  </data>
+  <data name="ToolMenu_Alt" xml:space="preserve">
+    <value>All your characters, keys and vault</value>
+  </data>
+  <data name="ToolMenu_Front" xml:space="preserve">
+    <value>Mythic+ meta and routes for tanks</value>
+  </data>
+  <data name="ToolMenu_Life" xml:space="preserve">
+    <value>Mythic+ meta for healers</value>
+  </data>
+  <data name="ToolMenu_Burst" xml:space="preserve">
+    <value>Mythic+ meta for DPS</value>
+  </data>
   <data name="Trinket_Bosses_One" xml:space="preserve">
     <value>{0} boss</value>
   </data>

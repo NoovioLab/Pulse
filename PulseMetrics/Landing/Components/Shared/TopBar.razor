@@ -7,24 +7,33 @@
         <span class="brand-tag">@LandingTexts.Brand_Tag</span>
     </a>
 
-    <nav class="topbar-tools" aria-label="@LandingTexts.Nav_Tools">
-        <a class="tool-link tool-alt" href="alt/" aria-label="Alt">
-            <ToolSigil Size="18" />
-            <span class="tool-link-name">Alt</span>
-        </a>
-        <a class="tool-link tool-front" href="front/" aria-label="Front">
-            <ToolSigil Front Size="18" />
-            <span class="tool-link-name">Front</span>
-        </a>
-        <a class="tool-link tool-life" href="life/" aria-label="Life">
-            <ToolSigil Life Size="18" />
-            <span class="tool-link-name">Life</span>
-        </a>
-        <a class="tool-link tool-burst" href="burst/" aria-label="Burst">
-            <ToolSigil Burst Size="18" />
-            <span class="tool-link-name">Burst</span>
-        </a>
-    </nav>
+    <details class="tool-switcher">
+        <summary class="tool-switcher-toggle" aria-label="@LandingTexts.Nav_Tools">
+            <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><rect x="14" y="14" width="7" height="7" rx="1.5" />
+            </svg>
+            <span>@LandingTexts.Nav_Tools</span>
+            <svg class="tool-switcher-chevron" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6" /></svg>
+        </summary>
+        <nav class="tool-switcher-panel" aria-label="@LandingTexts.Nav_Tools">
+            <a class="tool-switcher-card tool-alt" href="/alt/">
+                <ToolSigil Size="26" />
+                <span><strong>Alt</strong><small>@LandingTexts.ToolMenu_Alt</small></span>
+            </a>
+            <a class="tool-switcher-card tool-front" href="/front/">
+                <ToolSigil Front Size="26" />
+                <span><strong>Front</strong><small>@LandingTexts.ToolMenu_Front</small></span>
+            </a>
+            <a class="tool-switcher-card tool-life" href="/life/">
+                <ToolSigil Life Size="26" />
+                <span><strong>Life</strong><small>@LandingTexts.ToolMenu_Life</small></span>
+            </a>
+            <a class="tool-switcher-card tool-burst" href="/burst/">
+                <ToolSigil Burst Size="26" />
+                <span><strong>Burst</strong><small>@LandingTexts.ToolMenu_Burst</small></span>
+            </a>
+        </nav>
+    </details>
 
     <LanguageSwitch />
 </header>
