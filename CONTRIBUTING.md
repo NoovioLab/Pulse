@@ -33,4 +33,4 @@ only applies to what you submit to this repository.
 ## Security issues
 
 Please do not open a public issue for a security problem. Use the repository's
-[private vulnerability reporting](https://github.com/noovio-software/Pulse/security/advisories/new).
+[private vulnerability reporting](https://github.com/NoovioLab/Pulse/security/advisories/new).
