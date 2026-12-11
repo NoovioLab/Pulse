@@ -6,7 +6,7 @@ public static class AddonInfo
     public const string CurseForgeUrl = "https://www.curseforge.com/wow/addons/nooviopulse";
 
     /// <summary>Téléchargement direct : les releases GitHub, pour qui n'utilise pas CurseForge.</summary>
-    public const string DirectDownloadUrl = "https://github.com/noovio-software/Pulse/releases";
+    public const string DirectDownloadUrl = "https://github.com/NoovioLab/Pulse/releases";
 
     public static readonly TimeSpan Retention = TimeSpan.FromDays(7);
 

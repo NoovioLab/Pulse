@@ -37,7 +37,7 @@ public partial class Home
 
     /// <summary>L'addon NoovioPulse sur CurseForge, et en téléchargement direct sur les releases GitHub.</summary>
     private const string AddonCurseForgeUrl = "https://www.curseforge.com/wow/addons/nooviopulse";
-    private const string AddonDirectDownloadUrl = "https://github.com/noovio-software/Pulse/releases";
+    private const string AddonDirectDownloadUrl = "https://github.com/NoovioLab/Pulse/releases";
 
     private bool addonOpen;
     private bool focusAddonInput;
