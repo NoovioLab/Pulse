@@ -196,6 +196,17 @@ public sealed class AddonImportTests
         Assert.Equal(slug, ImportedCharacterMapper.RealmSlug(realm));
 
     [Fact]
+    public void An_import_bench_uses_the_blizzard_realm_slug_like_the_other_sources()
+    {
+        var import = CharacterImportParser.Parse("NP1:J:" + Convert.ToBase64String(Encoding.UTF8.GetBytes(Json))).Import!;
+        var app = new PulseApp("LifePulse", PulseRoles.Healer, "");
+
+        var bench = Noovio.Pulse.Web.Usage.BenchEvents.CreateImport(app, null, import, null, null, false, false, TimeSpan.Zero, DateTimeOffset.UnixEpoch);
+
+        Assert.Equal(("conseil-des-ombres", "Conseil des Ombres"), (bench.RealmSlug, bench.RealmName));
+    }
+
+    [Fact]
     public void Identity_and_extras_are_kept()
     {
         var extras = new CharacterExtras("portrait.jpg", "avatar.jpg", null);

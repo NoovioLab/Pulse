@@ -80,7 +80,9 @@ public static class BenchEvents
         bench.Source = BenchSource.Addon;
         bench.BattleNetId = battleNetId;
         bench.Region = Cut(who?.Region?.ToLowerInvariant(), 4);
-        bench.RealmSlug = Cut(who?.RealmNormalized ?? who?.Realm, 64);
+        // Le slug de Blizzard (« argent-dawn ») et non le nom compacté du jeu (« ArgentDawn ») : le même personnage
+        // benché par l'addon puis par son compte ou une recherche reste un seul personnage dans les statistiques.
+        bench.RealmSlug = Cut(ImportedCharacterMapper.RealmSlug(who?.Realm ?? who?.RealmNormalized), 64);
         bench.RealmName = Cut(who?.Realm ?? who?.RealmNormalized, 64);
         bench.CharacterName = Cut(who?.Name, 64);
         bench.ClassId = who?.Class ?? 0;
