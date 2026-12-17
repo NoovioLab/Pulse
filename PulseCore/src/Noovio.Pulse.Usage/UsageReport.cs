@@ -28,6 +28,7 @@ public sealed record UsageReport(
     IReadOnlyList<Share> Races,
     IReadOnlyList<Share> HeroTrees,
     IReadOnlyList<UserUsage> TopUsers,
+    IReadOnlyList<VisitorUsage> TopVisitors,
     IReadOnlyList<BenchEvent> Recent)
 {
     public static readonly string[] AppNames = ["FrontPulse", "LifePulse", "BurstPulse"];
@@ -66,6 +67,8 @@ public sealed record UsageReport(
         // Les comptes : un import de l'addon fait sans connexion compte comme bench, pas comme utilisateur.
         var withAccount = events.Where(e => e.BattleNetId is not null).ToList();
         var users = withAccount.Select(e => e.BattleNetId!.Value).Distinct().ToList();
+        // Sans compte (recherche, import de l'addon) : le personnage benché tient lieu de visiteur.
+        var withoutAccount = Named(events).Where(e => e.BattleNetId is null).ToList();
         var computed = events.Where(e => !e.FromCache && e.Status != BenchStatus.Error).Select(e => (double)e.DurationMs).ToList();
         var kpis = new UsageKpis(
             Benches: events.Count,
@@ -79,7 +82,9 @@ public sealed record UsageReport(
             AverageDurationMs: Average(computed),
             P95DurationMs: Percentile(computed, 0.95),
             BenchesPerUser: users.Count == 0 ? null : (double)withAccount.Count / users.Count,
-            AnonymousBenches: events.Count(e => e.Anonymous));
+            AnonymousBenches: events.Count(e => e.Anonymous),
+            Visitors: withoutAccount.Select(CharacterKey).Distinct().Count(),
+            VisitorBenches: withoutAccount.Count);
 
         // Jours de la période, vides compris : une courbe sans trous.
         var firstDay = DateOnly.FromDateTime(Local(fromUtc).Date);
@@ -89,7 +94,11 @@ public sealed record UsageReport(
         for (var day = firstDay; day <= lastDay; day = day.AddDays(1))
         {
             var list = byDay.GetValueOrDefault(day) ?? [];
-            daily.Add(new DailyUsage(day, AppNames.ToDictionary(a => a, a => list.Count(e => e.App == a)), list.Where(e => e.BattleNetId is not null).Select(e => e.BattleNetId).Distinct().Count()));
+            daily.Add(new DailyUsage(
+                day,
+                AppNames.ToDictionary(a => a, a => list.Count(e => e.App == a)),
+                list.Where(e => e.BattleNetId is not null).Select(e => e.BattleNetId).Distinct().Count(),
+                Named(list).Where(e => e.BattleNetId is null).Select(CharacterKey).Distinct().Count()));
         }
 
         var hourly = AppNames.ToDictionary(a => a, _ => new int[24]);
@@ -193,6 +202,21 @@ public sealed record UsageReport(
             .Take(25)
             .ToList();
 
+        var topVisitors = withoutAccount.GroupBy(CharacterKey)
+            .Select(g =>
+            {
+                var last = g.MaxBy(e => e.OccurredAtUtc)!;
+                return new VisitorUsage(
+                    last.CharacterName, last.RealmName, last.Region, last.ClassId, g.Count(),
+                    g.Select(e => e.App).Distinct().Order(StringComparer.Ordinal).ToList(),
+                    g.Select(e => e.Source).Distinct().Order(StringComparer.Ordinal).ToList(),
+                    last.OccurredAtUtc);
+            })
+            .OrderByDescending(v => v.Benches)
+            .ThenByDescending(v => v.LastSeenUtc)
+            .Take(25)
+            .ToList();
+
         return new UsageReport(
             kpis, daily, hourly, weekHour, apps,
             Shares(events, e => e.Status),
@@ -204,6 +228,7 @@ public sealed record UsageReport(
             Shares(profile, e => e.Race ?? "?", 15),
             Shares(profile.Where(e => e.HeroTree is not null).ToList(), e => e.HeroTree!, 15),
             topUsers,
+            topVisitors,
             events.OrderByDescending(e => e.OccurredAtUtc).Take(60).ToList());
     }
 
@@ -285,6 +310,8 @@ public sealed record UsageReport(
 /// <param name="AverageDurationMs">Durée moyenne d'un bench réellement calculé (hors cache).</param>
 /// <param name="ReturningUsers">Comptes venus au moins deux jours différents dans la période.</param>
 /// <param name="AnonymousBenches">Benchs lancés sans l'accord du visiteur : hors utilisateurs et personnages.</param>
+/// <param name="Visitors">Personnages benchés sans compte (recherche, import de l'addon) : un visiteur par personnage.</param>
+/// <param name="VisitorBenches">Benchs de ces personnages.</param>
 public sealed record UsageKpis(
     int Benches,
     int Users,
@@ -297,9 +324,12 @@ public sealed record UsageKpis(
     double? AverageDurationMs,
     double? P95DurationMs,
     double? BenchesPerUser,
-    int AnonymousBenches);
+    int AnonymousBenches,
+    int Visitors,
+    int VisitorBenches);
 
-public sealed record DailyUsage(DateOnly Day, IReadOnlyDictionary<string, int> ByApp, int Users)
+/// <param name="Visitors">Personnages benchés sans compte ce jour-là.</param>
+public sealed record DailyUsage(DateOnly Day, IReadOnlyDictionary<string, int> ByApp, int Users, int Visitors)
 {
     public int Total => ByApp.Values.Sum();
 }
@@ -384,3 +414,15 @@ public sealed record UserUsage(
     DateTimeOffset LastSeenUtc,
     DateTimeOffset FirstSeenUtc,
     string LastCharacter);
+
+/// <summary>Un personnage benché sans compte : par recherche ou import de l'addon, visiteur non connecté.</summary>
+/// <param name="Sources"><c>Search</c>, <c>Addon</c>.</param>
+public sealed record VisitorUsage(
+    string Name,
+    string Realm,
+    string Region,
+    int ClassId,
+    int Benches,
+    IReadOnlyList<string> Apps,
+    IReadOnlyList<string> Sources,
+    DateTimeOffset LastSeenUtc);

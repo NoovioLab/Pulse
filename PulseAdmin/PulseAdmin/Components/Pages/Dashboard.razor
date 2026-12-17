@@ -33,11 +33,11 @@ else
 
 <section class="kpis">
     <Kpi Label="Benchs lancés" Value="@Labels.Number(k.Benches)" Hint="@($"{Labels.Number(k.BenchesPerUser, 1)} par utilisateur")" />
-    <Kpi Label="Utilisateurs" Value="@Labels.Number(k.Users)" Hint="@($"{k.NewUsers} nouveaux · {k.ReturningUsers} revenus")" />
+    <Kpi Label="Utilisateurs connectés" Value="@Labels.Number(k.Users)" Hint="@($"{k.NewUsers} nouveaux · {k.ReturningUsers} revenus")" />
+    <Kpi Label="Persos sans compte" Value="@Labels.Number(k.Visitors)" Hint="@($"{Labels.Number(k.VisitorBenches)} benchs · recherche, addon")" />
     <Kpi Label="Personnages" Value="@Labels.Number(k.Characters)" Hint="@(k.AnonymousBenches > 0 ? $"distincts · {Labels.Number(k.AnonymousBenches)} benchs anonymes" : "distincts")" />
-    <Kpi Label="Aboutis" Value="@Labels.Percent(k.SuccessRate, 1)" Hint="@($"{Labels.Percent(k.CacheRate)} servis par le cache")" />
+    <Kpi Label="Aboutis" Value="@Labels.Percent(k.SuccessRate, 1)" Hint="@($"{Labels.Percent(k.CacheRate)} cache · {Labels.Percent(k.ForcedRate)} actualisés")" />
     <Kpi Label="Durée d'un bench" Value="@Labels.Duration(k.AverageDurationMs)" Hint="@($"p95 {Labels.Duration(k.P95DurationMs)} · hors cache")" />
-    <Kpi Label="Actualisations" Value="@Labels.Percent(k.ForcedRate)" Hint="bouton « Actualiser »" />
 </section>
 
 @if (k.Benches == 0)
@@ -216,11 +216,12 @@ else
         </div>
     </section>
 
+    <section class="panel">
+        <h2>Royaumes</h2>
+        <BarList Items="@report.Realms.Select(s => new BarItem(s.Label, s.Count, $"{s.Count} · {Labels.Percent(s.Ratio)}")).ToList()" />
+    </section>
+
     <div class="grid-2">
-        <section class="panel">
-            <h2>Royaumes</h2>
-            <BarList Items="@report.Realms.Select(s => new BarItem(s.Label, s.Count, $"{s.Count} · {Labels.Percent(s.Ratio)}")).ToList()" />
-        </section>
         <section class="panel">
             <h2>Utilisateurs les plus actifs</h2>
             <div class="table-wrap">
@@ -240,6 +241,39 @@ else
                     </tbody>
                 </table>
             </div>
+        </section>
+        <section class="panel">
+            <div class="panel-head">
+                <h2>Persos benchés sans compte</h2>
+                <span class="faint">recherche, addon · visiteur non connecté</span>
+            </div>
+            @if (report.TopVisitors.Count == 0)
+            {
+                <p class="empty">Aucun bench sans compte sur cette période.</p>
+            }
+            else
+            {
+                <div class="table-wrap">
+                    <table class="table compact">
+                        <thead><tr><th>Personnage</th><th class="num">Benchs</th><th>Source</th><th>Apps</th><th>Dernier</th></tr></thead>
+                        <tbody>
+                            @foreach (var v in report.TopVisitors)
+                            {
+                                <tr>
+                                    <td>
+                                        <i class="swatch" style="background:@Labels.ClassColor(v.ClassId)"></i><a href="@filter.Url("/benchs", ("q", v.Name))">@v.Name</a>
+                                        <span class="faint">@v.Realm (@v.Region.ToUpperInvariant())</span>
+                                    </td>
+                                    <td class="num">@v.Benches</td>
+                                    <td>@foreach (var source in v.Sources) { <span class="badge muted">@Labels.Source(source).ToLowerInvariant()</span> }</td>
+                                    <td>@foreach (var app in v.Apps) { <i class="swatch @Labels.AppClass(app)" title="@app"></i> }</td>
+                                    <td>@Labels.Ago(v.LastSeenUtc, Time.GetUtcNow())</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
         </section>
     </div>
 
@@ -280,7 +314,7 @@ else
             .Select(d => new ColumnData(
                 d.Day.ToString(long_ ? "dd/MM/yy" : "dd/MM"),
                 UsageReport.AppNames.Select(a => new Segment(a, d.ByApp[a], Labels.AppClass(a))).ToList(),
-                $"{d.Day:dddd dd/MM/yyyy} : {d.Total} bench(s), {d.Users} utilisateur(s) — " + string.Join(" · ", UsageReport.AppNames.Select(a => $"{a} {d.ByApp[a]}"))))
+                $"{d.Day:dddd dd/MM/yyyy} : {d.Total} bench(s), {d.Users} utilisateur(s) connecté(s), {d.Visitors} perso(s) sans compte — " + string.Join(" · ", UsageReport.AppNames.Select(a => $"{a} {d.ByApp[a]}"))))
             .ToList();
 
         hourlySeries = UsageReport.AppNames

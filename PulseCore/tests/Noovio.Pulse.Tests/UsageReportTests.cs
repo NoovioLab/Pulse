@@ -115,6 +115,41 @@ public class UsageReportTests
     }
 
     [Fact]
+    public void Searches_and_imports_without_account_are_counted_as_visitors_by_character()
+    {
+        BenchEvent Visitor(string name, string source, double hours, string app = "BurstPulse")
+        {
+            var e = Bench(0, name, From.AddHours(hours), app: app);
+            (e.BattleNetId, e.Source) = (null, source);
+            return e;
+        }
+
+        var anonymous = Visitor("Hidden", BenchSource.Search, 9).Anonymize();
+        var events = new[]
+        {
+            Bench(1, "Alpha", From.AddHours(8)),
+            Visitor("Delta", BenchSource.Search, 10),
+            Visitor("delta", BenchSource.Addon, 11, app: "LifePulse"),
+            Visitor("Epsilon", BenchSource.Addon, 12),
+            Visitor("Delta", BenchSource.Search, 30),
+            anonymous
+        };
+
+        var report = UsageReport.Build(events, new Dictionary<long, DateTimeOffset>(), From, To, Paris);
+
+        Assert.Equal(1, report.Kpis.Users);
+        Assert.Equal(2, report.Kpis.Visitors);
+        Assert.Equal(4, report.Kpis.VisitorBenches);
+        var delta = report.TopVisitors[0];
+        Assert.Equal(("Delta", 3), (delta.Name, delta.Benches));
+        Assert.Equal([BenchSource.Addon, BenchSource.Search], delta.Sources);
+        Assert.Equal(["BurstPulse", "LifePulse"], delta.Apps);
+        Assert.Equal("Epsilon", report.TopVisitors[1].Name);
+        Assert.Equal(2, report.Daily.Single(d => d.Day == DateOnly.FromDateTime(From.Date)).Visitors);
+        Assert.Equal(1, report.Daily.Single(d => d.Day == DateOnly.FromDateTime(From.Date).AddDays(1)).Visitors);
+    }
+
+    [Fact]
     public void Profile_keeps_the_last_bench_of_each_character_unless_asked_otherwise()
     {
         var events = new[]
