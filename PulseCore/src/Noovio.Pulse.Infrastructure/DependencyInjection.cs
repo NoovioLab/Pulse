@@ -57,7 +57,7 @@ public static class DependencyInjection
         services.TryAddSingleton<RaiderIoRateLimiter>();
         // Quota horaire Warcraft Logs : un seul budget pour les trois outils (l'hôte partage celui du premier).
         services.TryAddSingleton<WarcraftLogsBudget>();
-        // Suivi de l'ingestion raid, lu par /admin/ingestion : propre à chaque outil.
+        // Suivi de l'ingestion raid, exposé par l'API admin (page « Ingestions » de PulseAdmin) : propre à chaque outil.
         services.AddSingleton<Hosting.RaidIngestionMonitor>();
         services.AddTransient<RateLimitingHandler<BlizzardRateLimiter>>();
         services.AddTransient<RateLimitingHandler<RaiderIoRateLimiter>>();

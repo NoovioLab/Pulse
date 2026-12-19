@@ -12,7 +12,7 @@ namespace Noovio.Pulse.Infrastructure.Hosting;
 /// <summary>
 /// Ingestion raid (Warcraft Logs) à son propre rythme, une fois par jour par défaut. L'échéance part du dernier snapshot
 /// raid en base, pas du démarrage : un déploiement ne relance pas une ingestion qui vient d'avoir lieu, et ne dépense
-/// donc aucun point. Une demande depuis /admin/ingestion (<see cref="RaidIngestionMonitor"/>) la lance tout de suite.
+/// donc aucun point. Une demande par l'API admin (<see cref="RaidIngestionMonitor"/>, page « Ingestions » de PulseAdmin) la lance tout de suite.
 /// Sans identifiants Warcraft Logs, le worker ne fait rien.
 /// </summary>
 public sealed class RaidIngestionWorker(

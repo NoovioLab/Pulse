@@ -6,8 +6,8 @@ namespace Noovio.Pulse.Infrastructure.Hosting;
 public sealed record RaidIngestionOutcome(DateTimeOffset StartedAtUtc, DateTimeOffset CompletedAtUtc, bool Forced, bool Succeeded, string Message);
 
 /// <summary>
-/// Suivi de l'ingestion raid, en mémoire, partagé par <see cref="RaidIngestionWorker"/> et la page /admin/ingestion
-/// (même conteneur, même processus). Rien n'est écrit en base : après un redémarrage, la page repart du dernier
+/// Suivi de l'ingestion raid, en mémoire, partagé par <see cref="RaidIngestionWorker"/> et l'API admin
+/// (même conteneur, même processus), lue par la page « Ingestions » de PulseAdmin. Rien n'est écrit en base : après un redémarrage, la page repart du dernier
 /// snapshot raid. Une demande « Lancer » réveille le worker sans attendre son échéance.
 /// </summary>
 public sealed class RaidIngestionMonitor

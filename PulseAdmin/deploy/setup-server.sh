@@ -26,6 +26,14 @@ if ! sudo test -f "$ENV_FILE"; then
 fi
 sudo sed -i '/^ConnectionStrings__PulseUsage=/d' "$ENV_FILE"
 echo "ConnectionStrings__PulseUsage=$CONNECTION" | sudo tee -a "$ENV_FILE" >/dev/null
+# Page « Ingestions » : la clé d'admin des outils, recopiée à chaque passage (elle suit celle de PulseMetrics).
+ADMIN_KEY="$(sudo grep -E '^Admin__ApiKey=' /etc/pulsemetrics/pulsemetrics.env | cut -d= -f2-)"
+if [ -n "$ADMIN_KEY" ]; then
+    sudo sed -i '/^Ingestions__ApiKey=/d' "$ENV_FILE"
+    echo "Ingestions__ApiKey=$ADMIN_KEY" | sudo tee -a "$ENV_FILE" >/dev/null
+else
+    echo "Admin__ApiKey absente de l'environnement PulseMetrics : la page Ingestions restera sans données." >&2
+fi
 # Jeton du bot Discord et clés des notifications : générés une fois, jamais remplacés.
 if ! sudo grep -qE '^Api__Key=.+' "$ENV_FILE"; then
     sudo sed -i '/^Api__Key=/d' "$ENV_FILE"

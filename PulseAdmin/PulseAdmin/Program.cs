@@ -4,6 +4,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Noovio.Pulse.Usage;
 using PulseAdmin.Auth;
 using PulseAdmin.Components;
+using PulseAdmin.Ingestions;
 using PulseAdmin.Notifications;
 using PulseAdmin.Stats;
 
@@ -33,6 +34,8 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<UsageQueries>();
 builder.Services.AddAdminAuthentication(builder.Configuration, builder.Environment);
 builder.Services.AddNotifications(builder.Configuration);
+// Page « Ingestions » : état et commandes des ingestions de Front, Life et Burst, par leur API admin.
+builder.Services.AddIngestions(builder.Configuration);
 
 if (builder.Configuration["DataProtection:KeysPath"] is { Length: > 0 } keysPath)
 {
@@ -70,6 +73,7 @@ app.UseAntiforgery();
 
 app.MapAdminAccountEndpoints();
 app.MapNotificationEndpoints();
+app.MapIngestionEndpoints();
 
 app.MapGet("/export.csv", async (HttpContext context, UsageQueries queries, CancellationToken ct) =>
     Results.File(await queries.ExportCsvAsync(StatsFilter.Parse(context.Request.Query), ct), "text/csv; charset=utf-8",

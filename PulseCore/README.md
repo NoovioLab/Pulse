@@ -70,7 +70,7 @@ Each `.resx` is French (neutral language, `NeutralLanguage` in `Directory.Build.
 - no HTML in resources: a sentence with a link is split around it;
 - the analysis is cached per language (`analysis:{lang}:…`), since its texts are written when it runs.
 
-`LocalizationTests` checks that every key exists in both languages with the same placeholders, and that each one formats. Operator-facing texts (logs, `/admin/ingestion`) stay in French.
+`LocalizationTests` checks that every key exists in both languages with the same placeholders, and that each one formats. Operator-facing texts (logs, the admin API) stay in French.
 
 Game data (item, talent, dungeon and boss names) is still ingested with the `fr_FR` locale: on the English site those names stay in French. Showing them in English means ingesting the meta per locale, and the character fetch must stay on the meta's locale because embellishments are matched by name.
 

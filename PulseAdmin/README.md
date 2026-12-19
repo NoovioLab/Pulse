@@ -25,6 +25,18 @@ Filters (period, dates, app, class, spec, region, outcome) live in the URL, so a
 - Character profile: item level (mean, median, spread, histogram, gap to the top), analysis score, M+ score, secondary stats against the top, gear (pieces at the top's level, popularity of the pieces, enchant and socket coverage, talents, hero tree), verdicts per area, item level per slot, classes, specs (full table), races, realms, hero trees.
 - Most active accounts, latest benches, a paged list of every bench with search, a detail page per bench, and a CSV export of the filtered benches.
 
+## Ingestions
+
+`/ingestions` gathers in one place what each tool used to show on its own `/admin/ingestion` page (removed):
+
+- At a glance: ingestions running, failures over 7 days, players in the Mythic+ and raid metas, mean Mythic+ duration, Warcraft Logs Database points spent against what Pulse allows itself.
+- One row per tool (Front, Life, Burst): state of the last Mythic+ and raid ingestions, age and size of each meta (players, specs computed, flagged when incomplete), next scheduled run, and the **Lancer M+** / **Lancer raid** buttons.
+- Running ingestions with their progress (rankings, then Blizzard profiles and specs), including a pause while the raid ingestion waits for the Warcraft Logs quota to reset.
+- The Warcraft Logs quota (request points and Database points this hour, the share Pulse allows itself, reset time, measured cost per query).
+- Latest runs across tools (Mythic+ from the database, raid since PulseMetrics started) and latest manual requests.
+
+The page reads each tool's admin API (`GET /{front|life|burst}/api/admin/ingestion`) and the buttons post to `POST …/api/admin/ingestion` (Mythic+) or `…/ingestion/raid`, with the tools' `Admin:ApiKey` and the signed-in BattleTag in `X-Admin-Requester` (shown in the requests history). Configuration: `Ingestions:BaseUrl` (`https://pulsemetrics.fr`, `http://localhost:8580` in Development) and `Ingestions:ApiKey`, copied from `/etc/pulsemetrics/pulsemetrics.env` by `deploy/setup-server.sh`. The page refreshes itself every 10 s while something runs, every minute otherwise.
+
 ## Application and notifications
 
 - **Install**: in Chrome or Edge, "Installer l'app" in the top bar (or the install icon of the address bar) opens the admin in its own window, with its icon in the Start menu and taskbar. A web manifest and a service worker make it installable; the service worker caches nothing, pages stay private and fresh.

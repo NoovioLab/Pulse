@@ -12,6 +12,7 @@
         <nav class="nav">
             <NavLink href="/" Match="NavLinkMatch.All">Tableau de bord</NavLink>
             <NavLink href="/benchs">Benchs</NavLink>
+            <NavLink href="/ingestions">Ingestions</NavLink>
         </nav>
         @* Pilotés par app.js : cachés tant que le navigateur ne les permet pas. *@
         <div class="topbar-actions">
@@ -41,7 +42,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
-<footer class="footer">PulseMetrics Admin v@(AppVersion) · statistiques d'usage de Front, Life et Burst · réservé, non référencé</footer>
+<footer class="footer">PulseMetrics Admin v@(AppVersion) · statistiques d'usage et ingestions de Front, Life et Burst · réservé, non référencé</footer>
 
 @code {
     private static readonly string AppVersion =
