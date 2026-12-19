@@ -2,6 +2,7 @@ using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using Noovio.Pulse.Application.Abstractions;
 using Noovio.Pulse.Application.Meta;
+using Noovio.Pulse.Domain;
 using Noovio.Pulse.Domain.Roles;
 using Noovio.Pulse.Domain.Entities;
 using Noovio.Pulse.Domain.Enums;
@@ -44,6 +45,7 @@ public sealed record IngestionReport(string Season, DateTimeOffset StartedAtUtc,
 /// <summary>Commande d'ingestion complète : classement → profils → agrégation → snapshots.</summary>
 public sealed class MetaIngestionService(
     ILeaderboardSource leaderboard,
+    IRaidLeaderboardSource raidLeaderboard,
     ICharacterLoadoutSource characters,
     PulseRole role,
     IMediaSource media,
@@ -84,6 +86,46 @@ public sealed class MetaIngestionService(
             await store.ReplaceAsync(season, info.Spec, profiles, await BuildSnapshotAsync(info.Spec, season, profiles, ct), ct);
 
             logger.LogInformation("{Spec} : {Profiles}/{Candidates} profils agrégés", info.Spec, profiles.Count, players.Count);
+            progress?.SpecDone();
+        }
+
+        return new IngestionReport(season, startedAt, time.GetUtcNow() - startedAt, results);
+    }
+
+    /// <summary>
+    /// Ingestion raid : classements Mythique Warcraft Logs du palier en cours → profils Blizzard → snapshots, rangés sous
+    /// la saison « raid-{zone} ». Les mêmes règles d'agrégation que le Mythique+ : seul le classement d'origine change.
+    /// </summary>
+    public async Task<IngestionReport> RunRaidAsync(CancellationToken ct, IngestionProgress? progress = null)
+    {
+        var startedAt = time.GetUtcNow();
+        var tier = await raidLeaderboard.GetCurrentTierAsync(ct)
+                   ?? throw new InvalidOperationException("Aucun palier de raid en cours chez Warcraft Logs.");
+        var season = MetaModes.RaidSeason(tier.ZoneId);
+        var leaderboard = await raidLeaderboard.GetTopPlayersAsync(tier, _options.CandidatesPerSpec, ct, progress);
+        progress?.LeaderboardRead(leaderboard.Players.Values.Sum(c => c.Count), time.GetUtcNow());
+        var results = new List<SpecIngestionResult>();
+
+        foreach (var info in role.Specs)
+        {
+            progress?.SpecStarted(info.Spec);
+            var players = (leaderboard.Players.GetValueOrDefault(info.Spec) ?? []).Where(p => !_options.IsExcluded(p)).ToList();
+            var profiles = await ResolveAsync(season, info.Spec, players, progress, ct);
+            results.Add(new SpecIngestionResult(info.Spec, players.Count, profiles.Count));
+
+            if (profiles.Count == 0)
+            {
+                logger.LogWarning("Raid : aucun profil résolu pour {Spec} ({Candidates} candidats), snapshot conservé", info.Spec, players.Count);
+                progress?.SpecDone();
+                continue;
+            }
+
+            var context = new RaidContext(tier.ZoneId, tier.Name, tier.DifficultyName, leaderboard.Metric,
+                leaderboard.Encounters.GetValueOrDefault(info.Spec) ?? []);
+            var snapshot = await BuildSnapshotAsync(info.Spec, season, profiles, ct) with { Raid = context };
+            await store.ReplaceAsync(season, info.Spec, profiles, snapshot, ct);
+
+            logger.LogInformation("Raid {Spec} : {Profiles}/{Candidates} profils agrégés", info.Spec, profiles.Count, players.Count);
             progress?.SpecDone();
         }
 

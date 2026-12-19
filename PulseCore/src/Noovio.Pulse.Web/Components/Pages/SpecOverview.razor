@@ -18,7 +18,7 @@ else if (Meta is null)
 {
     <section class="panel empty-state">
         <h1>@info.SpecName <span class="muted">@info.ClassName</span></h1>
-        <p>@WebTexts.Spec_NoData</p>
+        <p>@(ModeState.IsRaid ? WebTexts.Spec_NoDataRaid : WebTexts.Spec_NoData)</p>
     </section>
 }
 else
@@ -36,7 +36,14 @@ else
         <dl class="hero-facts">
             <div><dt>@WebTexts.Spec_Sample</dt><dd>@Meta.SampleSize <small>@Site.Words.NounPlural</small></dd></div>
             <div><dt>@WebTexts.Spec_MedianIlvl</dt><dd>@Ui.Ilvl(Meta.MedianItemLevel)</dd></div>
-            <div><dt>@WebTexts.Spec_MedianKey</dt><dd>+@Meta.MedianKeyLevel</dd></div>
+            @if (Meta.Raid is { } raid)
+            {
+                <div><dt>@WebTexts.Spec_Ranking</dt><dd>@raid.Metric.ToUpperInvariant() <small>@WebTexts.Common_MythicRaid</small></dd></div>
+            }
+            else
+            {
+                <div><dt>@WebTexts.Spec_MedianKey</dt><dd>+@Meta.MedianKeyLevel</dd></div>
+            }
             @if (Meta.HeroTrees.FirstOrDefault() is { } hero)
             {
                 <div>
@@ -140,13 +147,22 @@ else
     </div>
 
     <section class="panel meta-section">
-        <h2 class="section-title">@Ui.F(WebTexts.Spec_TopPlayers, Meta.Players.Count, Site.Words.NounPlural) <small class="muted">@WebTexts.Spec_TopPlayersNote</small></h2>
-        <div class="players-head" aria-hidden="true">
-            <span>#</span><span>@WebTexts.Spec_ColPlayer</span><span>@WebTexts.Spec_ColKey</span><span>@WebTexts.Spec_ColScore</span><span>@WebTexts.Spec_ColIlvl</span>
-        </div>
+        <h2 class="section-title">@Ui.F(WebTexts.Spec_TopPlayers, Meta.Players.Count, Site.Words.NounPlural) <small class="muted">@(Meta.Raid is { } r ? Ui.F(WebTexts.Spec_TopPlayersNoteRaid, string.Join(", ", r.Encounters)) : WebTexts.Spec_TopPlayersNote)</small></h2>
+        @if (Meta.Raid is { } raidHead)
+        {
+            <div class="players-head is-raid" aria-hidden="true">
+                <span>#</span><span>@WebTexts.Spec_ColPlayer</span><span>@raidHead.Metric.ToUpperInvariant()</span><span>@WebTexts.Spec_ColIlvl</span>
+            </div>
+        }
+        else
+        {
+            <div class="players-head" aria-hidden="true">
+                <span>#</span><span>@WebTexts.Spec_ColPlayer</span><span>@WebTexts.Spec_ColKey</span><span>@WebTexts.Spec_ColScore</span><span>@WebTexts.Spec_ColIlvl</span>
+            </div>
+        }
         <div class="players" tabindex="0">
             <Virtualize Items="players" Context="p" ItemSize="38" OverscanCount="8">
-                <div class="player-row">
+                <div class="player-row @(Meta.Raid is null ? null : "is-raid")">
                     <span class="player-rank">@p.Rank</span>
                     <span class="player-name">
                         @if (p.ProfileUrl is not null)
@@ -159,8 +175,15 @@ else
                         }
                         <small>@p.Region.ToUpperInvariant() · @p.RealmSlug</small>
                     </span>
-                    <span class="player-key">+@p.BestKeyLevel</span>
-                    <span>@p.BestRunScore.ToString("0.0")</span>
+                    @if (Meta.Raid is null)
+                    {
+                        <span class="player-key">+@p.BestKeyLevel</span>
+                        <span>@p.BestRunScore.ToString("0.0")</span>
+                    }
+                    else
+                    {
+                        <span class="player-key">@p.BestRunScore.ToString("N0")</span>
+                    }
                     <span>@Ui.Ilvl(p.ItemLevel)</span>
                 </div>
             </Virtualize>

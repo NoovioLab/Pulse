@@ -32,7 +32,15 @@ public sealed record SpecMetaSnapshot(
     IReadOnlyList<HeroTreeUsage> HeroTrees,
     IReadOnlyList<TalentPickRate> Talents,
     IReadOnlyList<TopPlayer> Players,
-    TalentTreeLayout? TalentTree = null);
+    TalentTreeLayout? TalentTree = null,
+    RaidContext? Raid = null);
+
+/// <summary>
+/// Ce qui a été lu chez Warcraft Logs pour un snapshot raid : la zone, la difficulté, la métrique de classement
+/// (« dps » ou « hps ») et les boss dont les classements ont servi. Null pour un snapshot Mythique+.
+/// Dans un snapshot raid, <see cref="TopPlayer.BestRunScore"/> porte le DPS ou HPS classé et <see cref="TopPlayer.BestKeyLevel"/> vaut 0.
+/// </summary>
+public sealed record RaidContext(int ZoneId, string ZoneName, string Difficulty, string Metric, IReadOnlyList<string> Encounters);
 
 /// <summary>Popularité d'un objet dans l'échantillon. <see cref="Share"/> est dans [0, 1].</summary>
 public sealed record ItemStatSnapshot(int ItemId, string Name, string? IconUrl, int Count, double Share, int MedianItemLevel);

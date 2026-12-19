@@ -133,6 +133,9 @@
 }
 .players-head span:nth-child(n+3), .player-row span:nth-child(n+3) { text-align: right; }
 
+/* Raid : le DPS ou HPS classé remplace la clé et le score. */
+.players-head.is-raid, .player-row.is-raid { grid-template-columns: 44px 1fr 96px 64px; }
+
 .players-head {
     padding-bottom: 8px;
     font-size: 0.7rem;
@@ -159,5 +162,6 @@
     .trinket-columns { grid-template-columns: 1fr; }
     .players-head, .player-row { grid-template-columns: 32px 1fr 48px 60px; }
     .players-head span:last-child, .player-row span:last-child { display: none; }
+    .players-head.is-raid, .player-row.is-raid { grid-template-columns: 32px 1fr 80px; }
     .player-name small { display: none; }
 }

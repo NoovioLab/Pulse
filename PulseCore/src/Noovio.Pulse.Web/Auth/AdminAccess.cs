@@ -21,6 +21,9 @@ public sealed class AdminAccess(IOptions<AdminOptions> options)
 {
     public const string ApiKeyHeader = "X-Admin-Key";
 
+    /// <summary>Qui agit derrière la clé (PulseAdmin y met le BattleTag connecté) : affiché dans les demandes d'ingestion.</summary>
+    public const string RequesterHeader = "X-Admin-Requester";
+
     private readonly AdminOptions _options = options.Value;
 
     public bool IsAdmin(ClaimsPrincipal user) =>
@@ -28,7 +31,7 @@ public sealed class AdminAccess(IOptions<AdminOptions> options)
         && user.Identity.Name is { } battleTag
         && _options.BattleTags.Contains(battleTag, StringComparer.OrdinalIgnoreCase);
 
-    /// <summary>Qui demande l'action : le BattleTag de l'admin, « api » pour la clé, null si refusé.</summary>
+    /// <summary>Qui demande l'action : le BattleTag de l'admin, « api » (ou « api · BattleTag ») pour la clé, null si refusé.</summary>
     public string? Requester(HttpContext context)
     {
         if (IsAdmin(context.User))
@@ -40,7 +43,7 @@ public sealed class AdminAccess(IOptions<AdminOptions> options)
                && context.Request.Headers[ApiKeyHeader].ToString() is { Length: > 0 } given
                // Comparaison à temps constant : la durée ne trahit pas les caractères justes.
                && CryptographicOperations.FixedTimeEquals(Encoding.UTF8.GetBytes(given), Encoding.UTF8.GetBytes(key))
-            ? "api"
+            ? context.Request.Headers[RequesterHeader].ToString() is { Length: > 0 } who ? $"api · {who[..Math.Min(who.Length, 64)]}" : "api"
             : null;
     }
 }

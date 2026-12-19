@@ -259,3 +259,30 @@ code { background: var(--panel-2); padding: 1px 6px; border-radius: 6px; font-si
     .today-people { border-left: 0; padding-left: 0; }
     .today-value { font-size: 2rem; }
 }
+
+/* --- Ingestions ---------------------------------------------------------- */
+.ingest-notice { margin: 0 0 16px; padding: 10px 14px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--panel-2); }
+.ingest-notice.is-ok { border-color: rgba(12, 163, 12, 0.5); }
+.ingest-notice.is-ko { border-color: rgba(208, 59, 59, 0.6); }
+.ingest-table td { vertical-align: middle; }
+.inline-form { display: inline; margin-left: 6px; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; filter: none; }
+.ingest-running { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.ingest-run { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel-2); }
+.ingest-run-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.ingest-run-percent { margin-left: auto; font-variant-numeric: tabular-nums; }
+.ingest-message { max-width: 360px; overflow: hidden; text-overflow: ellipsis; color: var(--text-dim); }
+.ingest-cmd { margin: 0; padding: 12px; overflow-x: auto; border-radius: 8px; background: var(--panel-2); color: var(--text-dim); font-size: 0.8rem; }
+
+.quota-gauges { display: grid; gap: 10px; margin-bottom: 10px; }
+.quota-gauge { display: grid; grid-template-columns: 150px 1fr auto; align-items: center; gap: 12px; font-size: 0.85rem; }
+.quota-label { color: var(--text-dim); font-weight: 600; }
+.quota-bar { position: relative; height: 10px; border-radius: 999px; background: var(--panel-2); border: 1px solid var(--line); }
+.quota-fill { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: var(--status-good); }
+.quota-gauge.is-full .quota-fill { background: var(--status-warn); }
+.quota-cap { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--text); opacity: 0.7; }
+.quota-value { white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+@media (max-width: 720px) {
+    .quota-gauge { grid-template-columns: 1fr; gap: 4px; }
+}

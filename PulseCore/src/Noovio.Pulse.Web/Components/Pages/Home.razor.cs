@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Components;
 using Noovio.Pulse.Application.Abstractions;
 using Noovio.Pulse.Domain;
 using Noovio.Pulse.Domain.Entities;
+using Noovio.Pulse.Web.Localization;
 
 namespace Noovio.Pulse.Web.Components.Pages;
 
@@ -9,6 +10,10 @@ public partial class Home
 {
     [Inject] private ISpecMetaQueries Queries { get; set; } = default!;
     [Inject] private IDungeonRouteQueries RouteQueries { get; set; } = default!;
+    [Inject] private MetaModeState ModeState { get; set; } = default!;
+
+    /// <summary>Zone et métrique du top raid, en mode raid une fois la première ingestion faite.</summary>
+    private RaidContext? raid;
 
     /// <summary>Vide si l'application n'a pas de routes, ou avant leur première synchronisation.</summary>
     private IReadOnlyList<SeasonDungeon> dungeons = [];
@@ -33,7 +38,7 @@ public partial class Home
         // Lus un par un : les snapshots sont en cache mémoire, et le DbContext n'accepte pas de requêtes parallèles.
         foreach (var info in Site.Role.Specs)
         {
-            specs.Add((info, await Queries.GetLatestAsync(info.Spec)));
+            specs.Add((info, await Queries.GetLatestAsync(info.Spec, ModeState.Mode)));
         }
 
         var metas = specs.Where(s => s.Meta is not null).Select(s => s.Meta!).ToList();
@@ -43,6 +48,7 @@ public partial class Home
         }
 
         season = metas.MaxBy(m => m.ComputedAtUtc)!.Season;
+        raid = metas.MaxBy(m => m.ComputedAtUtc)!.Raid;
         lastUpdate = metas.Max(m => m.ComputedAtUtc);
         totalPlayers = metas.Sum(m => m.SampleSize);
         medianKey = (int)Median(metas.SelectMany(m => m.Players).Select(p => (double)p.BestKeyLevel));

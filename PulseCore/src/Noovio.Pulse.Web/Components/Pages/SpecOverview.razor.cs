@@ -4,6 +4,7 @@ using Noovio.Pulse.Application.Abstractions;
 using Noovio.Pulse.Domain;
 using Noovio.Pulse.Domain.Entities;
 using Noovio.Pulse.Domain.Enums;
+using Noovio.Pulse.Web.Localization;
 
 namespace Noovio.Pulse.Web.Components.Pages;
 
@@ -11,6 +12,7 @@ public partial class SpecOverview
 {
     [Inject] private ISpecMetaQueries Queries { get; set; } = default!;
     [Inject] private IJSRuntime JS { get; set; } = default!;
+    [Inject] private MetaModeState ModeState { get; set; } = default!;
 
     [Parameter] public string Slug { get; set; } = "";
 
@@ -40,7 +42,7 @@ public partial class SpecOverview
         // Navigation d'une spécialisation à l'autre : le composant est réutilisé, seul Slug change.
         else if (Meta?.Spec != info.Spec)
         {
-            Meta = await Queries.GetLatestAsync(info.Spec);
+            Meta = await Queries.GetLatestAsync(info.Spec, ModeState.Mode);
             refreshTooltips = true;
         }
 

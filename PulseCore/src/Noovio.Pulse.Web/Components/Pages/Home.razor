@@ -10,11 +10,18 @@
         <div class="landing-pitch">
             <span class="landing-kicker">
                 <span class="pulse-dot" aria-hidden="true"></span>
-                @(season is null ? WebTexts.Common_MythicPlus : $"{Ui.SeasonLabel(season)} · {WebTexts.Common_MythicPlus}")
+                @if (ModeState.IsRaid)
+                {
+                    @(raid is null ? WebTexts.Common_MythicRaid : $"{raid.ZoneName} · {WebTexts.Common_MythicRaid}")
+                }
+                else
+                {
+                    @(season is null ? WebTexts.Common_MythicPlus : $"{Ui.SeasonLabel(season)} · {WebTexts.Common_MythicPlus}")
+                }
             </span>
             <h1 class="landing-title">@Ui.F(WebTexts.Home_Title, Site.Words.Noun) <em>@WebTexts.Home_TitleEmphasis</em></h1>
             <p class="landing-lead">
-                @Ui.F(WebTexts.Home_Lead, Site.DisplayName, Site.Words.NounPlural)
+                @Ui.F(ModeState.IsRaid ? WebTexts.Home_LeadRaid : WebTexts.Home_Lead, Site.DisplayName, Site.Words.NounPlural)
             </p>
             <div class="landing-actions">
                 <CompareButton />
@@ -26,19 +33,19 @@
                         <path d="M12 5v14M6 13l6 6 6-6" />
                     </svg>
                 </a>
-                @if (dungeons.Count > 0)
+                @if (dungeons.Count > 0 && !ModeState.IsRaid)
                 {
                     <a class="btn btn-ghost" href="routes">@WebTexts.Home_RoutesButton</a>
                 }
             </div>
             <ul class="landing-proof">
-                <li>@WebTexts.Home_ProofRaiderIo</li>
+                <li>@(ModeState.IsRaid ? WebTexts.Home_ProofWarcraftLogs : WebTexts.Home_ProofRaiderIo)</li>
                 <li>@WebTexts.Home_ProofBlizzard</li>
-                @if (dungeons.Count > 0)
+                @if (dungeons.Count > 0 && !ModeState.IsRaid)
                 {
                     <li>@WebTexts.Home_ProofKeystoneGuru</li>
                 }
-                <li>@WebTexts.Home_ProofRefresh</li>
+                <li>@(ModeState.IsRaid ? WebTexts.Home_ProofRefreshRaid : WebTexts.Home_ProofRefresh)</li>
             </ul>
         </div>
 
@@ -56,16 +63,26 @@
                     <dt>@WebTexts.Home_Specs</dt>
                     <dd>@Site.Role.Specs.Count</dd>
                 </div>
-                <div>
-                    <dt>@WebTexts.Home_MedianKey</dt>
-                    <dd>@(medianKey > 0 ? $"+{medianKey}" : "-")</dd>
-                </div>
+                @if (ModeState.IsRaid)
+                {
+                    <div>
+                        <dt>@WebTexts.Spec_Ranking</dt>
+                        <dd>@(raid?.Metric.ToUpperInvariant() ?? "-")</dd>
+                    </div>
+                }
+                else
+                {
+                    <div>
+                        <dt>@WebTexts.Home_MedianKey</dt>
+                        <dd>@(medianKey > 0 ? $"+{medianKey}" : "-")</dd>
+                    </div>
+                }
                 <div>
                     <dt>@WebTexts.Home_MedianIlvl</dt>
                     <dd>@Ui.Ilvl(medianItemLevel)</dd>
                 </div>
             </dl>
-            @if (bestRun is { } best)
+            @if (!ModeState.IsRaid && bestRun is { } best)
             {
                 <a class="board-record" href="specs/@best.Info.Slug" style="--class-color: @best.Info.Color">
                     <img class="wow-icon" src="@best.Info.IconUrl" alt="" width="36" height="36" />
@@ -116,7 +133,7 @@
     <section class="landing-section" id="specialisations">
         <div class="landing-section-head">
             <h2 class="landing-heading">@Ui.F(WebTexts.Home_SpecsHeading, Site.Words.SpecCount)</h2>
-            <p class="muted">@WebTexts.Home_SpecsLead</p>
+            <p class="muted">@(ModeState.IsRaid ? WebTexts.Home_SpecsLeadRaid : WebTexts.Home_SpecsLead)</p>
         </div>
 
         <div class="spec-cards">
@@ -139,7 +156,10 @@
                     {
                         <dl class="spec-card-facts">
                             <div><dt>@WebTexts.Home_FactIlvl</dt><dd>@Ui.Ilvl(meta.MedianItemLevel)</dd></div>
-                            <div><dt>@WebTexts.Home_FactKey</dt><dd>+@meta.MedianKeyLevel</dd></div>
+                            @if (meta.Raid is null)
+                            {
+                                <div><dt>@WebTexts.Home_FactKey</dt><dd>+@meta.MedianKeyLevel</dd></div>
+                            }
                             <div><dt>@Ui.Capitalized(Site.Words.NounPlural)</dt><dd>@meta.SampleSize</dd></div>
                         </dl>
                         @if (meta.Stats.Count > 0)
@@ -175,7 +195,7 @@
     </section>
 
     @* --- Routes de la saison, pour les applications qui en ont ---------------------------------- *@
-    @if (dungeons.Count > 0)
+    @if (dungeons.Count > 0 && !ModeState.IsRaid)
     {
         <section class="landing-section" id="routes">
             <div class="landing-section-head">
@@ -196,7 +216,7 @@
             <li>
                 <span class="step-index">1</span>
                 <h3>@WebTexts.Home_Step1</h3>
-                <p>@Ui.F(WebTexts.Home_Step1Text, Site.Words.NounPlural)</p>
+                <p>@Ui.F(ModeState.IsRaid ? WebTexts.Home_Step1TextRaid : WebTexts.Home_Step1Text, Site.Words.NounPlural)</p>
             </li>
             <li>
                 <span class="step-index">2</span>

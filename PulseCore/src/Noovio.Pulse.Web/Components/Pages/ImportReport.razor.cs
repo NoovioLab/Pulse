@@ -4,6 +4,7 @@ using Microsoft.Extensions.Caching.Distributed;
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.JSInterop;
 using Noovio.Pulse.Application.Analysis;
+using Noovio.Pulse.Domain;
 using Noovio.Pulse.Application.Import;
 using Noovio.Pulse.Usage;
 using Noovio.Pulse.Web.Auth;
@@ -25,6 +26,7 @@ public partial class ImportReport
 
     [Inject] private IDistributedCache Imports { get; set; } = default!;
     [Inject] private CharacterAnalysisService Analyzer { get; set; } = default!;
+    [Inject] private MetaModeState ModeState { get; set; } = default!;
     [Inject] private IMemoryCache Cache { get; set; } = default!;
     [Inject] private IJSRuntime JS { get; set; } = default!;
     [Inject] private IUsageRecorder Benches { get; set; } = default!;
@@ -88,7 +90,7 @@ public partial class ImportReport
         import = parsed.Import!;
         var requested = Site.Role.FromSlug(SpecSlug);
         // Les textes de l'analyse sont rédigés dans la langue du visiteur : une entrée par langue.
-        var key = $"import-analysis:{PulseLocalization.CurrentLanguage}:{Key}:{requested?.Slug}";
+        var key = $"import-analysis:{PulseLocalization.CurrentLanguage}:{ModeState.Mode.Slug()}:{Key}:{requested?.Slug}";
         if (force)
         {
             Cache.Remove(key);
@@ -103,7 +105,7 @@ public partial class ImportReport
             result = await Cache.GetOrCreateAsync(key, async entry =>
             {
                 fromCache = false;
-                var computed = await Analyzer.AnalyzeImportAsync(import, requested, CancellationToken.None);
+                var computed = await Analyzer.AnalyzeImportAsync(import, requested, CancellationToken.None, ModeState.Mode);
                 entry.AbsoluteExpirationRelativeToNow = computed.Status == AnalysisStatus.Ok ? CacheDuration : TimeSpan.FromSeconds(1);
                 return computed;
             });
@@ -112,7 +114,7 @@ public partial class ImportReport
             error = result?.Status switch
             {
                 AnalysisStatus.NoRoleSpec => Ui.F(WebTexts.Report_ImportNoRoleSpec, Site.Words.Noun),
-                AnalysisStatus.NoMeta => Ui.F(WebTexts.Report_NoMeta, result.Spec?.SpecName),
+                AnalysisStatus.NoMeta => Ui.F(ModeState.IsRaid ? WebTexts.Report_NoMetaRaid : WebTexts.Report_NoMeta, result.Spec?.SpecName),
                 _ => null
             };
         }

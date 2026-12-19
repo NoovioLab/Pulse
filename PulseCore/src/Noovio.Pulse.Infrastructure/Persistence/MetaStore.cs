@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Caching.Memory;
 using Noovio.Pulse.Application.Abstractions;
+using Noovio.Pulse.Domain;
 using Noovio.Pulse.Domain.Roles;
 using Noovio.Pulse.Domain.Entities;
 using Noovio.Pulse.Domain.Enums;
@@ -57,24 +58,36 @@ public sealed class MetaStore(PulseDbContext db) : IMetaStore
 public sealed class SpecMetaQueries(PulseDbContext db, IMemoryCache cache, PulseRole role) : ISpecMetaQueries
 {
     private static readonly TimeSpan CacheDuration = TimeSpan.FromMinutes(5);
+    private static readonly TimeSpan EmptyCacheDuration = TimeSpan.FromSeconds(30);
 
-    public async Task<SpecMetaSnapshot?> GetLatestAsync(WowSpec spec, CancellationToken ct = default) =>
-        await cache.GetOrCreateAsync($"spec-meta:{spec}", async entry =>
+    public async Task<SpecMetaSnapshot?> GetLatestAsync(WowSpec spec, MetaMode mode, CancellationToken ct = default) =>
+        await cache.GetOrCreateAsync($"spec-meta:{mode}:{spec}", async entry =>
         {
             entry.AbsoluteExpirationRelativeToNow = CacheDuration;
-            return await db.SpecMetas.AsNoTracking()
-                .Where(m => m.Spec == spec)
+            var metas = db.SpecMetas.AsNoTracking().Where(m => m.Spec == spec);
+            // Les snapshots raid portent une saison « raid-{zone} » : le préfixe sépare les deux méta.
+            metas = mode == MetaMode.Raid
+                ? metas.Where(m => m.Season.StartsWith(MetaModes.RaidPrefix))
+                : metas.Where(m => !m.Season.StartsWith(MetaModes.RaidPrefix));
+            var snapshot = await metas
                 .OrderByDescending(m => m.ComputedAtUtc)
                 .Select(m => m.Snapshot)
                 .FirstOrDefaultAsync(ct);
+            // Pas encore de méta (premier calcul en cours) : on relit vite pour l'afficher dès qu'elle arrive.
+            if (snapshot is null)
+            {
+                entry.AbsoluteExpirationRelativeToNow = EmptyCacheDuration;
+            }
+
+            return snapshot;
         });
 
-    public async Task<IReadOnlyList<SpecMetaSummary>> GetSummariesAsync(CancellationToken ct = default)
+    public async Task<IReadOnlyList<SpecMetaSummary>> GetSummariesAsync(MetaMode mode, CancellationToken ct = default)
     {
         var summaries = new List<SpecMetaSummary>();
         foreach (var info in role.Specs)
         {
-            if (await GetLatestAsync(info.Spec, ct) is { } s)
+            if (await GetLatestAsync(info.Spec, mode, ct) is { } s)
             {
                 var hero = s.HeroTrees.FirstOrDefault()?.Name;
                 var heroIcon = s.TalentTree?.Sections.FirstOrDefault(x => x.Tree == TalentTree.Hero && x.Name == hero)?.IconUrl;

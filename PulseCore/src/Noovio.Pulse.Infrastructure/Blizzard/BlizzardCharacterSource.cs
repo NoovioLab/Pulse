@@ -278,7 +278,17 @@ public sealed class BlizzardMediaSource(BlizzardClient client, IDistributedCache
             var url = await cache.GetStringAsync(key, token);
             if (url is null)
             {
-                var media = await fetch(id, token);
+                BzMedia? media;
+                try
+                {
+                    media = await fetch(id, token);
+                }
+                catch (Exception e) when (e is HttpRequestException or TaskCanceledException && !token.IsCancellationRequested)
+                {
+                    // Une icône qui ne répond pas ne doit pas faire échouer tout le calcul : elle sera relue au suivant.
+                    return;
+                }
+
                 url = media?.Assets.FirstOrDefault(a => a.Key == "icon")?.Value;
                 if (url is null)
                 {

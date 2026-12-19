@@ -4,6 +4,7 @@ using Microsoft.Extensions.Caching.Memory;
 using Microsoft.JSInterop;
 using Noovio.Pulse.Application.Abstractions;
 using Noovio.Pulse.Application.Analysis;
+using Noovio.Pulse.Domain;
 using Noovio.Pulse.Domain.Entities;
 using Noovio.Pulse.Usage;
 using Noovio.Pulse.Web.Auth;
@@ -26,6 +27,7 @@ public partial class SearchReport
 
     [Inject] private ICharacterSearchSource Characters { get; set; } = default!;
     [Inject] private CharacterAnalysisService Analyzer { get; set; } = default!;
+    [Inject] private MetaModeState ModeState { get; set; } = default!;
     [Inject] private IMemoryCache Cache { get; set; } = default!;
     [Inject] private IJSRuntime JS { get; set; } = default!;
     [Inject] private IUsageRecorder Benches { get; set; } = default!;
@@ -101,7 +103,7 @@ public partial class SearchReport
             {
                 var requested = Site.Role.FromSlug(SpecSlug);
                 // Les textes de l'analyse sont rédigés dans la langue du visiteur : une entrée par langue.
-                var key = $"search-analysis:{PulseLocalization.CurrentLanguage}:{character.Region}:{character.RealmSlug}:{character.Name.ToLowerInvariant()}:{requested?.Slug}";
+                var key = $"search-analysis:{PulseLocalization.CurrentLanguage}:{ModeState.Mode.Slug()}:{character.Region}:{character.RealmSlug}:{character.Name.ToLowerInvariant()}:{requested?.Slug}";
                 if (force)
                 {
                     Cache.Remove(key);
@@ -110,7 +112,7 @@ public partial class SearchReport
                 result = await Cache.GetOrCreateAsync(key, async entry =>
                 {
                     fromCache = false;
-                    var computed = await Analyzer.AnalyzeAsync(character, requested, CancellationToken.None);
+                    var computed = await Analyzer.AnalyzeAsync(character, requested, CancellationToken.None, ModeState.Mode);
                     // Un échec n'est pas gardé en cache : il peut se résoudre au prochain essai.
                     entry.AbsoluteExpirationRelativeToNow = computed.Status == AnalysisStatus.Ok ? CacheDuration : TimeSpan.FromSeconds(1);
                     return computed;
@@ -120,7 +122,7 @@ public partial class SearchReport
                 error = result?.Status switch
                 {
                     AnalysisStatus.NoRoleSpec => Ui.F(WebTexts.Search_WrongClass, character.Name, Search.ClassName(character.ClassId, character.ClassName), Site.Words.Noun),
-                    AnalysisStatus.NoMeta => Ui.F(WebTexts.Report_NoMeta, result.Spec?.SpecName),
+                    AnalysisStatus.NoMeta => Ui.F(ModeState.IsRaid ? WebTexts.Report_NoMetaRaid : WebTexts.Report_NoMeta, result.Spec?.SpecName),
                     AnalysisStatus.CharacterNotFound => WebTexts.Report_CharacterNotFound,
                     _ => null
                 };

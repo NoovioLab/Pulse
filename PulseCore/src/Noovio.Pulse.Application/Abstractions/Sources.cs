@@ -1,4 +1,5 @@
 using Noovio.Pulse.Application.Ingestion;
+using Noovio.Pulse.Domain;
 using Noovio.Pulse.Domain.Entities;
 using Noovio.Pulse.Domain.Enums;
 
@@ -17,6 +18,36 @@ public interface ILeaderboardSource
     Task<IReadOnlyDictionary<WowSpec, IReadOnlyList<LeaderboardPlayer>>> GetTopPlayersAsync(string season, int perSpec, CancellationToken ct,
         IProgress<LeaderboardStep>? progress = null);
 }
+
+/// <summary>
+/// Phase 1 en mode raid : classement des joueurs du rôle sur les boss Mythique du palier en cours (Warcraft Logs).
+/// Les points d'API sont comptés à l'heure : l'implémentation attend plutôt que de dépasser son budget.
+/// </summary>
+public interface IRaidLeaderboardSource
+{
+    /// <summary>Faux sans identifiants Warcraft Logs : le mode raid reste alors sans données.</summary>
+    bool IsConfigured { get; }
+
+    /// <summary>Le palier de raid en cours ; null si Warcraft Logs ne l'indique pas.</summary>
+    Task<RaidTier?> GetCurrentTierAsync(CancellationToken ct);
+
+    /// <summary>
+    /// Joueurs du rôle par spécialisation, dans l'ordre des classements de boss entrelacés, dédoublonnés,
+    /// jusqu'à <paramref name="perSpec"/> par spécialisation.
+    /// </summary>
+    Task<RaidLeaderboard> GetTopPlayersAsync(RaidTier tier, int perSpec, CancellationToken ct, IProgress<LeaderboardStep>? progress = null);
+}
+
+/// <param name="Difficulty">Identifiant Warcraft Logs (5 = Mythique).</param>
+public sealed record RaidTier(int ZoneId, string Name, int Difficulty, string DifficultyName, IReadOnlyList<RaidEncounter> Encounters);
+
+public sealed record RaidEncounter(int Id, string Name);
+
+/// <param name="Encounters">Boss effectivement lus, par spécialisation.</param>
+public sealed record RaidLeaderboard(
+    string Metric,
+    IReadOnlyDictionary<WowSpec, IReadOnlyList<LeaderboardPlayer>> Players,
+    IReadOnlyDictionary<WowSpec, IReadOnlyList<string>> Encounters);
 
 /// <summary>Phase 2 : équipement, talents et caractéristiques d'un personnage (API Blizzard).</summary>
 public interface ICharacterLoadoutSource
@@ -62,9 +93,14 @@ public interface IMetaStore
 /// <summary>Lecture côté site : uniquement des snapshots pré-calculés.</summary>
 public interface ISpecMetaQueries
 {
-    Task<SpecMetaSnapshot?> GetLatestAsync(WowSpec spec, CancellationToken ct = default);
+    /// <summary>Le dernier snapshot Mythique+.</summary>
+    Task<SpecMetaSnapshot?> GetLatestAsync(WowSpec spec, CancellationToken ct = default) => GetLatestAsync(spec, MetaMode.MythicPlus, ct);
 
-    Task<IReadOnlyList<SpecMetaSummary>> GetSummariesAsync(CancellationToken ct = default);
+    Task<SpecMetaSnapshot?> GetLatestAsync(WowSpec spec, MetaMode mode, CancellationToken ct = default);
+
+    Task<IReadOnlyList<SpecMetaSummary>> GetSummariesAsync(CancellationToken ct = default) => GetSummariesAsync(MetaMode.MythicPlus, ct);
+
+    Task<IReadOnlyList<SpecMetaSummary>> GetSummariesAsync(MetaMode mode, CancellationToken ct = default);
 }
 
 public sealed record LeaderboardPlayer(

@@ -2,6 +2,7 @@ using Noovio.Pulse.Domain.Roles;
 using Noovio.Pulse.Infrastructure;
 using Noovio.Pulse.Infrastructure.Hosting;
 using Noovio.Pulse.Infrastructure.Http;
+using Noovio.Pulse.Infrastructure.WarcraftLogs;
 using Noovio.Pulse.Web;
 using Noovio.Pulse.Web.Privacy;
 using PulseMetrics.Alt;
@@ -44,6 +45,8 @@ foreach (var (prefix, pulse, build) in pulseTools)
             var first = pulseApps[0].App.Services;
             builder.Services.AddSingleton(first.GetRequiredService<BlizzardRateLimiter>());
             builder.Services.AddSingleton(first.GetRequiredService<RaiderIoRateLimiter>());
+            // Un seul client Warcraft Logs : son quota horaire de points est suivi une fois pour les trois outils.
+            builder.Services.AddSingleton(first.GetRequiredService<WarcraftLogsBudget>());
             // « Supprimer mon compte » sur un outil efface le compte des trois.
             builder.Services.AddSingleton(first.GetRequiredService<AccountErasure>());
         }

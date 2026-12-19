@@ -27,6 +27,7 @@ public partial class CharacterReport
 
     [Inject] private IAccountStore Accounts { get; set; } = default!;
     [Inject] private CharacterAnalysisService Analyzer { get; set; } = default!;
+    [Inject] private MetaModeState ModeState { get; set; } = default!;
     [Inject] private IMemoryCache Cache { get; set; } = default!;
     [Inject] private IJSRuntime JS { get; set; } = default!;
     [Inject] private IUsageRecorder Benches { get; set; } = default!;
@@ -101,7 +102,7 @@ public partial class CharacterReport
 
         var requested = Site.Role.FromSlug(SpecSlug);
         // Les textes de l'analyse sont rédigés dans la langue du visiteur : une entrée par langue.
-        var key = $"analysis:{PulseLocalization.CurrentLanguage}:{character.Id}:{requested?.Slug}";
+        var key = $"analysis:{PulseLocalization.CurrentLanguage}:{ModeState.Mode.Slug()}:{character.Id}:{requested?.Slug}";
         if (force)
         {
             Cache.Remove(key);
@@ -116,7 +117,7 @@ public partial class CharacterReport
             result = await Cache.GetOrCreateAsync(key, async entry =>
             {
                 fromCache = false;
-                var computed = await Analyzer.AnalyzeAsync(character, requested, CancellationToken.None);
+                var computed = await Analyzer.AnalyzeAsync(character, requested, CancellationToken.None, ModeState.Mode);
                 // Un échec (personnage introuvable…) n'est pas gardé en cache : il peut se résoudre au prochain essai.
                 entry.AbsoluteExpirationRelativeToNow = computed.Status == AnalysisStatus.Ok ? CacheDuration : TimeSpan.FromSeconds(1);
                 return computed;
@@ -126,7 +127,7 @@ public partial class CharacterReport
             error = result?.Status switch
             {
                 AnalysisStatus.NoRoleSpec => Ui.F(WebTexts.Report_NoRoleSpec, WowClasses.Name(character.ClassId) is { Length: > 0 } name ? name : character.ClassName, Site.Words.Noun),
-                AnalysisStatus.NoMeta => Ui.F(WebTexts.Report_NoMeta, result.Spec?.SpecName),
+                AnalysisStatus.NoMeta => Ui.F(ModeState.IsRaid ? WebTexts.Report_NoMetaRaid : WebTexts.Report_NoMeta, result.Spec?.SpecName),
                 AnalysisStatus.CharacterNotFound => WebTexts.Report_CharacterNotFound,
                 _ => null
             };

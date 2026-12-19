@@ -24,14 +24,15 @@ public sealed class CharacterAnalysisService(
     TimeProvider time)
 {
     /// <param name="requested">Spécialisation à comparer, pour une classe qui en a deux dans le rôle (prêtre) ; sinon la première de la classe.</param>
-    public async Task<AnalysisResult> AnalyzeAsync(UserCharacter character, SpecInfo? requested, CancellationToken ct)
+    /// <param name="mode">Méta de comparaison : top Mythique+ ou top raid.</param>
+    public async Task<AnalysisResult> AnalyzeAsync(UserCharacter character, SpecInfo? requested, CancellationToken ct, MetaMode mode = MetaMode.MythicPlus)
     {
         if (Pick(character.ClassId, requested, played: null) is not { } spec)
         {
             return new AnalysisResult(AnalysisStatus.NoRoleSpec, null);
         }
 
-        if (await meta.GetLatestAsync(spec.Spec, ct) is not { } snapshot)
+        if (await meta.GetLatestAsync(spec.Spec, mode, ct) is not { } snapshot)
         {
             return new AnalysisResult(AnalysisStatus.NoMeta, null, spec);
         }
@@ -49,7 +50,7 @@ public sealed class CharacterAnalysisService(
     /// Le portrait et la partie Mythique+ sont relus par nom ; s'ils manquent, l'analyse se fait sans.
     /// </summary>
     /// <param name="requested">Spécialisation à comparer ; par défaut celle jouée à l'export si elle est du rôle.</param>
-    public async Task<AnalysisResult> AnalyzeImportAsync(CharacterImport import, SpecInfo? requested, CancellationToken ct)
+    public async Task<AnalysisResult> AnalyzeImportAsync(CharacterImport import, SpecInfo? requested, CancellationToken ct, MetaMode mode = MetaMode.MythicPlus)
     {
         var who = import.Character!;
         if (Pick(who.Class, requested, played: who.Spec) is not { } spec)
@@ -57,7 +58,7 @@ public sealed class CharacterAnalysisService(
             return new AnalysisResult(AnalysisStatus.NoRoleSpec, null);
         }
 
-        if (await meta.GetLatestAsync(spec.Spec, ct) is not { } snapshot)
+        if (await meta.GetLatestAsync(spec.Spec, mode, ct) is not { } snapshot)
         {
             return new AnalysisResult(AnalysisStatus.NoMeta, null, spec);
         }

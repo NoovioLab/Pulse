@@ -9,7 +9,7 @@ namespace Noovio.Pulse.Infrastructure.Hosting;
 
 /// <summary>
 /// Relance l'ingestion complète à intervalle fixe (6 h par défaut), et dès qu'une demande forcée est déposée
-/// par le site (page /admin/ingestion ou API). Une exécution à la fois : une demande déposée pendant
+/// par l'API admin (page « Ingestions » de PulseAdmin). Une exécution à la fois : une demande déposée pendant
 /// une ingestion la rejoint aussitôt (elle passe « en cours » et se termine avec elle) plutôt que d'attendre
 /// derrière une demi-heure pour en relancer une seconde.
 /// </summary>

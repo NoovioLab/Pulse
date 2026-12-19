@@ -1,0 +1,475 @@
+@page "/ingestions"
+@attribute [Authorize(Policy = AdminAuthentication.Policy)]
+@using PulseAdmin.Ingestions
+@using Microsoft.AspNetCore.Components.Forms
+@inject ToolIngestionClient Client
+@inject TimeProvider Time
+
+<PageTitle>Ingestions · PulseMetrics Admin</PageTitle>
+
+@* Rendu statique : la page se recharge seule, plus souvent quand une ingestion tourne. Sans le message d'action. *@
+<HeadContent>
+    <meta http-equiv="refresh" content="@(AnyRunning ? 10 : 60);url=/ingestions" />
+</HeadContent>
+
+@if (tools is null)
+{
+    <p class="empty">Chargement…</p>
+}
+else
+{
+<div class="content">
+
+<div class="page-head">
+    <div>
+        <h1>Ingestions</h1>
+        <p class="dim">
+            Mythique+ (Raider.io, toutes les 6 h) et raid (Warcraft Logs, une fois par jour) de Front, Life et Burst ·
+            actualisé @(AnyRunning ? "toutes les 10 s" : "chaque minute") · lu @Labels.DateTime(now)
+        </p>
+    </div>
+</div>
+
+@if (Notice is { Length: > 0 })
+{
+    <p class="ingest-notice @(Ok == 1 ? "is-ok" : "is-ko")" role="status">@Notice</p>
+}
+
+@if (!Client.IsConfigured)
+{
+    <section class="panel">
+        <h2>Clé d'admin manquante</h2>
+        <p class="dim">
+            Renseigne <code>Ingestions__ApiKey</code> (la valeur de <code>Admin__ApiKey</code> de <code>/etc/pulsemetrics/pulsemetrics.env</code>)
+            dans <code>/etc/pulseadmin/pulseadmin.env</code> : <code>deploy/setup-server.sh</code> la recopie.
+        </p>
+    </section>
+}
+
+@* --- D'un coup d'œil ------------------------------------------------------------------------ *@
+<div class="kpis">
+    <Kpi Label="En cours" Value="@Labels.Number(RunningCount)" Hint="@(RunningCount == 0 ? "aucune ingestion" : string.Join(", ", RunningNames))" />
+    <Kpi Label="Échecs sur 7 jours" Value="@Labels.Number(FailuresThisWeek)" Hint="Mythique+ et dernier raid" />
+    <Kpi Label="Joueurs M+ en base" Value="@Labels.Number(Readable.Sum(s => s.MythicPlus.Meta?.Players ?? 0))" Hint="@SpecsHint(s => s.MythicPlus.Meta)" />
+    <Kpi Label="Joueurs raid en base" Value="@Labels.Number(Readable.Sum(s => s.Raid.Meta?.Players ?? 0))" Hint="@SpecsHint(s => s.Raid.Meta)" />
+    <Kpi Label="Durée moyenne M+" Value="@(AverageMythicPlus is { } avg ? Duration(avg) : "—")" Hint="dernières ingestions réussies" />
+    <Kpi Label="Quota Warcraft Logs" Value="@QuotaHeadline" Hint="points Database dépensés / autorisés cette heure" />
+</div>
+
+@* --- Vue d'ensemble : une ligne par outil, les deux modes, les actions --------------------- *@
+<section class="panel">
+    <div class="panel-head"><h2>Vue d'ensemble</h2><span class="faint">dernier calcul · prochain · actions</span></div>
+    <div class="table-wrap">
+        <table class="table ingest-table">
+            <thead>
+                <tr>
+                    <th>Outil</th>
+                    <th>Mythique+</th>
+                    <th>Méta M+</th>
+                    <th>Prochaine M+</th>
+                    <th>Raid</th>
+                    <th>Méta raid</th>
+                    <th>Prochain raid</th>
+                    <th class="num">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var reading in tools)
+                {
+                    <tr>
+                        <td><span class="swatch big @Labels.AppClass(AppName(reading.Tool))"></span> <strong>@Capitalized(reading.Tool)</strong></td>
+                        @if (reading.Status is not { } s)
+                        {
+                            <td colspan="6"><span class="badge ko">Injoignable</span> <span class="dim">@reading.Error</span></td>
+                            <td></td>
+                        }
+                        else
+                        {
+                            var m = s.MythicPlus;
+                            var r = s.Raid;
+                            <td>@MythicPlusBadge(m)</td>
+                            <td>@MetaCell(m.Meta, s.Specs)</td>
+                            <td class="dim">@When(m.CurrentAt(now) is null ? m.NextDueUtc : null, m.CurrentAt(now) is null ? null : "en cours")</td>
+                            <td>@RaidBadge(r)</td>
+                            <td>@MetaCell(r.Meta, s.Specs)</td>
+                            <td class="dim">@When(r.Current is null && r.WorkerRunning ? r.NextDueUtc : null, r.Current is not null ? "en cours" : !r.Configured ? "identifiants manquants" : !r.WorkerRunning ? "worker arrêté" : null)</td>
+                            <td class="num">
+                                <form method="post" action="/ingestions/@reading.Tool/mplus" class="inline-form">
+                                    <AntiforgeryToken />
+                                    <button class="btn btn-small" type="submit" disabled="@(m.CurrentAt(now) is not null || m.Requests.Any(q => q.Status == "Pending"))"
+                                            title="Classement Raider.io, profils Blizzard, méta (≈ 30 min)">Lancer M+</button>
+                                </form>
+                                <form method="post" action="/ingestions/@reading.Tool/raid" class="inline-form">
+                                    <AntiforgeryToken />
+                                    <button class="btn btn-small btn-ghost" type="submit" disabled="@(!r.WorkerRunning || r.Current is not null || r.PendingRequestBy is not null)"
+                                            title="Classements Warcraft Logs, profils Blizzard, méta">Lancer raid</button>
+                                </form>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+@* --- Exécutions en cours, avec leur avancement ------------------------------------------------ *@
+@if (AnyRunning)
+{
+    <section class="panel">
+        <div class="panel-head"><h2>En cours</h2></div>
+        <div class="ingest-running">
+            @foreach (var reading in tools.Where(t => t.Status is not null))
+            {
+                var s = reading.Status!;
+                @if (s.MythicPlus.CurrentAt(now) is { } run)
+                {
+                    @Running(reading.Tool, "Mythique+", run.Forced, run.StartedAtUtc, run.Phase, run.CurrentSpec,
+                        run.LeaderboardQueriesDone, run.LeaderboardQueries, "région × donjon", run.ProfilesRead, run.Candidates, run.SpecsDone, s.Specs, null)
+                }
+                @if (s.Raid.Current is { } raid)
+                {
+                    @Running(reading.Tool, "Raid", raid.Forced, raid.StartedAtUtc ?? now, raid.Phase, raid.CurrentSpec,
+                        raid.LeaderboardQueriesDone, raid.LeaderboardQueries, "spécialisation × boss", raid.ProfilesRead, raid.Candidates, raid.SpecsDone, s.Specs,
+                        s.WarcraftLogsQuota.WaitingUntilUtc)
+                }
+            }
+        </div>
+    </section>
+}
+
+@* --- Quota Warcraft Logs : commun aux trois outils ------------------------------------------- *@
+<section class="panel">
+    <div class="panel-head">
+        <h2>Quota Warcraft Logs</h2>
+        <span class="faint">commun à Front, Life et Burst · Pulse s'autorise @(Quota is { } q0 ? Labels.Percent(q0.MaxHourlyShare) : "—") de chaque plafond</span>
+    </div>
+    @if (Quota?.Usage is { } usage)
+    {
+        <div class="quota-gauges">
+            @QuotaGauge("Points de requête", usage.PointsSpentThisHour, usage.LimitPerHour, Quota.MaxHourlyShare)
+            @QuotaGauge("Points Database", usage.DatabasePointsSpentThisHour, usage.DatabaseLimitPerHour, Quota.MaxHourlyShare)
+        </div>
+        <p class="dim">
+            Remise à zéro @(usage.ResetsAtUtc > now ? $"dans {Duration(usage.ResetsAtUtc - now)}, à {Labels.Paris(usage.ResetsAtUtc):HH:mm}" : "passée (relu à la prochaine requête)").
+            @if (Quota.WaitingUntilUtc is { } waiting)
+            {
+                <span class="badge warn">Pause</span> <text>une ingestion attend la remise à zéro, reprise vers @Labels.Paris(waiting).ToString("HH:mm").</text>
+            }
+        </p>
+        @if (Quota.Costs is { Count: > 0 } costs)
+        {
+            <p class="dim">Coût mesuré par requête : @string.Join(" · ", costs.Select(c => $"{c.Key} {c.Value.Points:0.#} pts dont {c.Value.DatabasePoints:0.#} Database"))</p>
+        }
+    }
+    else
+    {
+        <p class="dim">
+            Pas encore lu : il l'est à la première requête Warcraft Logs depuis le démarrage de PulseMetrics.
+            @if (Readable.All(s => !s.Raid.Configured))
+            {
+                <text>Les identifiants (<code>WarcraftLogs__ClientId</code> / <code>WarcraftLogs__ClientSecret</code>) manquent.</text>
+            }
+        </p>
+    }
+</section>
+
+<div class="grid-2">
+    @* --- Historique Mythique+ : toutes les exécutions suivies, tous outils confondus ------------ *@
+    <section class="panel">
+        <div class="panel-head"><h2>Dernières exécutions</h2><span class="faint">Mythique+ en base · raid depuis le démarrage</span></div>
+        @if (History.Count == 0)
+        {
+            <p class="empty">Aucune exécution suivie pour l'instant.</p>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Outil</th><th>Mode</th><th>Démarrée</th><th class="num">Durée</th><th>État</th><th>Bilan</th></tr></thead>
+                    <tbody>
+                        @foreach (var h in History.Take(25))
+                        {
+                            <tr>
+                                <td><span class="swatch @Labels.AppClass(AppName(h.Tool))"></span> @Capitalized(h.Tool)</td>
+                                <td>@h.Mode @if (h.Forced) { <span class="badge muted">forcée</span> }</td>
+                                <td title="@Labels.DateTime(h.StartedAtUtc)">@Labels.Ago(h.StartedAtUtc, now)</td>
+                                <td class="num">@(h.Duration is { } d ? Duration(d) : "—")</td>
+                                <td>@StateBadge(h.State)</td>
+                                <td class="ingest-message" title="@h.Message">@h.Message</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+
+    @* --- Demandes manuelles (Mythique+, en base) ---------------------------------------------- *@
+    <section class="panel">
+        <div class="panel-head"><h2>Dernières demandes</h2><span class="faint">lancées à la main (ici, ou par la clé d'API)</span></div>
+        @if (Requests.Count == 0)
+        {
+            <p class="empty">Aucune demande : seules les exécutions automatiques ont tourné.</p>
+        }
+        else
+        {
+            <div class="table-wrap">
+                <table class="table">
+                    <thead><tr><th>Outil</th><th>Par</th><th>Demandée</th><th>État</th></tr></thead>
+                    <tbody>
+                        @foreach (var (tool, q) in Requests.Take(15))
+                        {
+                            <tr>
+                                <td><span class="swatch @Labels.AppClass(AppName(tool))"></span> @Capitalized(tool)</td>
+                                <td>@q.RequestedBy</td>
+                                <td title="@Labels.DateTime(q.RequestedAtUtc)">@Labels.Ago(q.RequestedAtUtc, now)</td>
+                                <td>@StateBadge(q.Status) @if (q.Message is { Length: > 0 }) { <span class="dim" title="@q.Message">ⓘ</span> }</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+    </section>
+</div>
+
+<section class="panel">
+    <div class="panel-head"><h2>En ligne de commande</h2></div>
+    <pre class="ingest-cmd">curl https://pulsemetrics.fr/front/api/admin/ingestion -H "X-Admin-Key: &lt;Admin__ApiKey&gt;"
+curl -X POST https://pulsemetrics.fr/front/api/admin/ingestion -H "X-Admin-Key: &lt;Admin__ApiKey&gt;"        # Mythique+
+curl -X POST https://pulsemetrics.fr/front/api/admin/ingestion/raid -H "X-Admin-Key: &lt;Admin__ApiKey&gt;"   # raid</pre>
+</section>
+
+</div>
+}
+
+@code {
+    [SupplyParameterFromQuery] public string? Notice { get; set; }
+    [SupplyParameterFromQuery] public int Ok { get; set; }
+
+    private IReadOnlyList<ToolReading>? tools;
+    private DateTimeOffset now;
+
+    private IEnumerable<ToolStatus> Readable => tools?.Where(t => t.Status is not null).Select(t => t.Status!) ?? [];
+
+    private bool AnyRunning => Readable.Any(s => s.MythicPlus.CurrentAt(now) is not null || s.Raid.Current is not null);
+
+    private IEnumerable<string> RunningNames => (tools ?? []).Where(t => t.Status is not null).SelectMany(t =>
+        new[] { t.Status!.MythicPlus.CurrentAt(now) is null ? null : $"{Capitalized(t.Tool)} M+", t.Status.Raid.Current is null ? null : $"{Capitalized(t.Tool)} raid" })
+        .OfType<string>();
+
+    private int RunningCount => RunningNames.Count();
+
+    /// <summary>Le quota est le même pour les trois outils : celui qui a été lu le plus récemment.</summary>
+    private QuotaStatus? Quota => Readable.Select(s => s.WarcraftLogsQuota).Where(q => q.Usage is not null).MaxBy(q => q.Usage!.ResetsAtUtc)
+                                  ?? Readable.Select(s => s.WarcraftLogsQuota).FirstOrDefault();
+
+    private string QuotaHeadline => Quota?.Usage is { } u
+        ? $"{u.DatabasePointsSpentThisHour:0.#} / {u.DatabaseLimitPerHour * Quota.MaxHourlyShare:0}"
+        : "—";
+
+    private TimeSpan? AverageMythicPlus
+    {
+        get
+        {
+            var durations = Readable.SelectMany(s => s.MythicPlus.Runs).Where(r => r.Status == "Succeeded" && r.Duration is not null).Select(r => r.Duration!.Value).ToList();
+            return durations.Count == 0 ? null : TimeSpan.FromTicks((long)durations.Average(d => d.Ticks));
+        }
+    }
+
+    private int FailuresThisWeek => (tools ?? []).Where(t => t.Status is not null).Sum(t =>
+        t.Status!.MythicPlus.Runs.Count(r => r.Status == "Failed" && r.StartedAtUtc > now.AddDays(-7))
+        + (t.Status.Raid.Last is { Succeeded: false } last && last.StartedAtUtc > now.AddDays(-7) ? 1 : 0));
+
+    private sealed record HistoryRow(string Tool, string Mode, bool Forced, DateTimeOffset StartedAtUtc, TimeSpan? Duration, string State, string? Message);
+
+    private List<HistoryRow> History => (tools ?? []).Where(t => t.Status is not null).SelectMany(t =>
+            t.Status!.MythicPlus.Runs.Select(r => new HistoryRow(t.Tool, "Mythique+", r.Forced, r.StartedAtUtc, r.Duration,
+                    r.Status == "Running" && now - r.UpdatedAtUtc > MythicPlusStatus.StaleAfter ? "Stale" : r.Status, r.Message))
+                .Concat(t.Status.Raid.Last is { } l
+                    ? [new HistoryRow(t.Tool, "Raid", l.Forced, l.StartedAtUtc, l.CompletedAtUtc - l.StartedAtUtc, l.Succeeded ? "Succeeded" : "Failed", l.Message)]
+                    : []))
+        .OrderByDescending(h => h.StartedAtUtc)
+        .ToList();
+
+    private List<(string Tool, RequestStatus Request)> Requests => (tools ?? []).Where(t => t.Status is not null)
+        .SelectMany(t => t.Status!.MythicPlus.Requests.Select(q => (t.Tool, q)))
+        .OrderByDescending(x => x.q.RequestedAtUtc)
+        .ToList();
+
+    protected override async Task OnInitializedAsync()
+    {
+        now = Time.GetUtcNow();
+        tools = Client.IsConfigured ? await Client.GetAllAsync(CancellationToken.None) : Client.Tools.Select(t => new ToolReading(t, null, "clé d'admin non configurée")).ToList();
+    }
+
+    private string SpecsHint(Func<ToolStatus, MetaSummary?> meta)
+    {
+        var specs = Readable.Sum(s => s.Specs);
+        return specs == 0 ? "—" : $"{Readable.Sum(s => meta(s)?.SpecsWithData ?? 0)} / {specs} spécialisations calculées";
+    }
+
+    private static string Capitalized(string tool) => tool.Length == 0 ? tool : char.ToUpperInvariant(tool[0]) + tool[1..];
+
+    /// <summary>« front » → « FrontPulse » : le nom d'application des statistiques d'usage (couleurs).</summary>
+    private static string AppName(string tool) => Capitalized(tool) + "Pulse";
+
+    private static string Duration(TimeSpan span) =>
+        span.TotalMinutes < 1 ? $"{(int)span.TotalSeconds} s"
+        : span.TotalHours < 1 ? $"{(int)span.TotalMinutes} min"
+        : $"{(int)span.TotalHours} h {span.Minutes:00}";
+
+    private RenderFragment When(DateTimeOffset? at, string? text) => __builder =>
+    {
+        if (text is not null)
+        {
+            <span>@text</span>
+        }
+        else if (at is { } t)
+        {
+            <span title="@Labels.DateTime(t)">@(t <= now ? "imminente" : $"dans {Duration(t - now)}")</span>
+        }
+        else
+        {
+            <span>—</span>
+        }
+    };
+
+    private RenderFragment MetaCell(MetaSummary? meta, int specs) => __builder =>
+    {
+        if (meta is null)
+        {
+            <span class="dim">aucune</span>
+        }
+        else
+        {
+            <span title="@($"{meta.Season} · iLvl médian {meta.MedianItemLevel:0.#} · plus ancien calcul {Labels.DateTime(meta.OldestUtc)}")">
+                @Labels.Ago(meta.LatestUtc, now)
+                <span class="faint">· @Labels.Number(meta.Players) joueurs · @meta.SpecsWithData/@specs</span>
+                @if (meta.SpecsWithData < specs)
+                {
+                    <span class="badge warn" title="Des spécialisations n'ont aucun profil résolu">incomplète</span>
+                }
+            </span>
+        }
+    };
+
+    private RenderFragment MythicPlusBadge(MythicPlusStatus m) => __builder =>
+    {
+        var last = m.Runs.FirstOrDefault();
+        if (m.CurrentAt(now) is not null)
+        {
+            <span class="badge warn">En cours</span>
+        }
+        else if (m.StaleAt(now) is { } stale)
+        {
+            <span class="badge ko" title="Le worker ne donne plus de nouvelles : service arrêté ou ingestion bloquée (journalctl -u kestrel-pulsemetrics)">Bloquée</span>
+            <span class="faint">sans nouvelles @Labels.Ago(stale.UpdatedAtUtc, now)</span>
+        }
+        else if (m.Requests.Any(q => q.Status == "Pending"))
+        {
+            <span class="badge muted">Demandée</span>
+        }
+        else if (last is null)
+        {
+            <span class="badge muted">Jamais suivie</span>
+        }
+        else
+        {
+            @StateBadge(last.Status)
+            <span class="faint" title="@last.Message">@(last.Duration is { } d ? Duration(d) : null)</span>
+        }
+    };
+
+    private RenderFragment RaidBadge(RaidStatus r) => __builder =>
+    {
+        if (!r.Configured)
+        {
+            <span class="badge muted">Inactif</span>
+        }
+        else if (!r.WorkerRunning)
+        {
+            <span class="badge muted">Worker arrêté</span>
+        }
+        else if (r.Current is not null)
+        {
+            <span class="badge warn">En cours</span>
+        }
+        else if (r.PendingRequestBy is not null)
+        {
+            <span class="badge muted">Demandé</span>
+        }
+        else if (r.Last is { } last)
+        {
+            @StateBadge(last.Succeeded ? "Succeeded" : "Failed")
+            <span class="faint" title="@last.Message">@Duration(last.CompletedAtUtc - last.StartedAtUtc)</span>
+        }
+        else
+        {
+            <span class="badge muted">En attente</span>
+        }
+    };
+
+    private static RenderFragment StateBadge(string state) => __builder =>
+    {
+        var (css, label) = state switch
+        {
+            "Succeeded" => ("ok", "Réussie"),
+            "Failed" => ("ko", "Échec"),
+            "Running" => ("warn", "En cours"),
+            "Pending" => ("muted", "En attente"),
+            "Stale" => ("ko", "Bloquée"),
+            _ => ("muted", state)
+        };
+        <span class="badge @css">@label</span>
+    };
+
+    private RenderFragment Running(string tool, string mode, bool forced, DateTimeOffset started, string phase, string? currentSpec,
+        int queriesDone, int queries, string queryUnit, int profilesRead, int candidates, int specsDone, int specs, DateTimeOffset? pausedUntil) => __builder =>
+    {
+        var fraction = Progress.Of(phase, queriesDone, queries, profilesRead, candidates);
+        var inProfiles = phase == "Profiles";
+        <article class="ingest-run">
+            <div class="ingest-run-head">
+                <span class="swatch big @Labels.AppClass(AppName(tool))"></span>
+                <strong>@Capitalized(tool) · @mode</strong>
+                <span class="faint">@(forced ? "forcée" : "automatique") · depuis @Duration(now - started)</span>
+                <strong class="ingest-run-percent">@Labels.Percent(fraction)</strong>
+            </div>
+            <span class="meter-track"><span class="barlist-bar seq" style="width:@((fraction * 100).ToString("0.##", System.Globalization.CultureInfo.InvariantCulture))%"></span></span>
+            <p class="dim">
+                @if (!inProfiles)
+                {
+                    <text>1/2 · classements : @queriesDone / @queries requêtes (@queryUnit)</text>
+                }
+                else
+                {
+                    <text>2/2 · profils Blizzard : @profilesRead / @candidates · @specsDone / @specs spécialisations</text>
+                    @if (currentSpec is not null)
+                    {
+                        <text> · @currentSpec</text>
+                    }
+                }
+                @if (pausedUntil is { } until)
+                {
+                    <span class="badge warn">Pause quota</span> <text>reprise vers @Labels.Paris(until).ToString("HH:mm")</text>
+                }
+            </p>
+        </article>
+    };
+
+    private static RenderFragment QuotaGauge(string label, double spent, int limit, double share) => __builder =>
+    {
+        var cap = limit * share;
+        var ic = System.Globalization.CultureInfo.InvariantCulture;
+        <div class="quota-gauge @(spent >= cap ? "is-full" : null)">
+            <span class="quota-label">@label</span>
+            <span class="quota-bar">
+                <span class="quota-fill" style="width:@((limit == 0 ? 0 : Math.Min(1, spent / limit) * 100).ToString("0.##", ic))%"></span>
+                <span class="quota-cap" style="left:@((share * 100).ToString("0.##", ic))%" title="Part autorisée à Pulse"></span>
+            </span>
+            <span class="quota-value"><strong>@spent.ToString("0.#")</strong> / @cap.ToString("0") autorisés <span class="faint">(plafond @limit)</span></span>
+        </div>
+    };
+}
