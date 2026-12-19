@@ -165,6 +165,161 @@ else
         }
     </section>
 
+
+    @* --- Ingestion raid (Warcraft Logs) : suivi en mémoire, quota horaire ------------------------ *@
+    <section class="panel meta-section raid-ingestion">
+        <div class="raid-head">
+            <h2 class="section-title">
+                Ingestion raid <small class="muted">Warcraft Logs · une fois par jour · actualisé toutes les 5 s</small>
+            </h2>
+            <button type="button" class="btn btn-primary" @onclick="RequestRaid" disabled="@(!RaidMonitor.Enabled || RaidMonitor.Current is not null || RaidMonitor.PendingRequestBy is not null)">
+                <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M3 21v-5h5" />
+                </svg>
+                @(RaidMonitor.Current is not null ? "Calcul raid en cours" : RaidMonitor.PendingRequestBy is not null ? "Calcul raid demandé" : "Lancer le calcul raid")
+            </button>
+        </div>
+
+        @if (!WarcraftLogs.Value.IsConfigured)
+        {
+            <p class="muted">
+                Désactivée : <code>WarcraftLogs__ClientId</code> / <code>WarcraftLogs__ClientSecret</code> manquants
+                (client v2 créé sur warcraftlogs.com/api/clients).
+            </p>
+        }
+        else if (!RaidMonitor.Enabled)
+        {
+            <p class="muted">Le worker ne tourne pas dans ce processus (lancé avec <code>--no-workers</code>) : pas d'ingestion raid ici.</p>
+        }
+        else
+        {
+            var raidNow = DateTimeOffset.UtcNow;
+            @if (RaidMonitor.Current is { } raidRun)
+            {
+                var started = RaidMonitor.CurrentStartedAtUtc ?? raidNow;
+                var inProfiles = raidRun.Phase == IngestionPhase.Profiles;
+                var doneFraction = inProfiles ? 0.5 + StepFraction(raidRun.ProfilesRead, raidRun.Candidates) / 2 : StepFraction(raidRun.LeaderboardQueriesDone, raidRun.LeaderboardQueries) / 2;
+                <div class="progress-card status-running">
+                    <div class="progress-head">
+                        <span class="run-status">En cours</span>
+                        <span class="progress-meta">@(RaidMonitor.CurrentForced ? "Forcée" : "Automatique") · démarrée à @ParisTime(started) (@Ui.Ago(started))</span>
+                        @if (Budget.WaitingUntilUtc is { } until)
+                        {
+                            <span class="progress-eta">
+                                <span class="eyebrow">Pause quota</span>
+                                <strong>reprise vers @ParisTime(until)</strong>
+                                <small>@Ui.In(until - raidNow)</small>
+                            </span>
+                        }
+                    </div>
+                    <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@((int)(doneFraction * 100))">
+                        <span class="progress-fill" style="width: @Ui.CssPercent(doneFraction)"></span>
+                    </div>
+                    <span class="progress-percent">@Ui.Percent(doneFraction)</span>
+                    <ol class="progress-steps">
+                        <li class="@(inProfiles ? "is-done" : "is-current")">
+                            <strong>1. Classements Warcraft Logs</strong>
+                            <span class="step-bar"><span style="width: @Ui.CssPercent(inProfiles ? 1 : StepFraction(raidRun.LeaderboardQueriesDone, raidRun.LeaderboardQueries))"></span></span>
+                            <span class="muted">
+                                @if (inProfiles)
+                                {
+                                    <text>@raidRun.Candidates candidats</text>
+                                }
+                                else
+                                {
+                                    <text>@raidRun.LeaderboardQueriesDone / @raidRun.LeaderboardQueries requêtes (spécialisation × boss)</text>
+                                }
+                            </span>
+                        </li>
+                        <li class="@(inProfiles ? "is-current" : null)">
+                            <strong>2. Profils Blizzard et méta</strong>
+                            <span class="step-bar"><span style="width: @Ui.CssPercent(inProfiles ? StepFraction(raidRun.ProfilesRead, raidRun.Candidates) : 0)"></span></span>
+                            <span class="muted">@(inProfiles ? $"{raidRun.ProfilesRead} / {raidRun.Candidates} profils · {raidRun.SpecsDone} / {Site.Role.Specs.Count} spécialisations" : "en attente des classements")</span>
+                        </li>
+                    </ol>
+                    <ul class="progress-specs" aria-label="Spécialisations">
+                        @for (var i = 0; i < Site.Role.Specs.Count; i++)
+                        {
+                            var spec = Site.Role.Specs[i];
+                            var state = i < raidRun.SpecsDone ? "is-done" : inProfiles && raidRun.CurrentSpec == spec.Spec ? "is-current" : null;
+                            <li class="@state" style="--class-color: @spec.Color" title="@spec.SpecName @spec.ClassName">
+                                <img class="wow-icon" src="@spec.IconUrl" alt="" width="26" height="26" />
+                                <span>@spec.SpecName</span>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            }
+            else if (RaidMonitor.Last is { } raidLast)
+            {
+                <div class="progress-card status-@(raidLast.Succeeded ? "succeeded" : "failed")">
+                    <div class="progress-head">
+                        <span class="run-status">@(raidLast.Succeeded ? "Terminée" : "En échec")</span>
+                        <span class="progress-meta">
+                            @(raidLast.Forced ? "Forcée" : "Automatique") · démarrée à @ParisTime(raidLast.StartedAtUtc) ·
+                            terminée à @ParisTime(raidLast.CompletedAtUtc), en @Ui.Duration(raidLast.CompletedAtUtc - raidLast.StartedAtUtc)
+                        </span>
+                    </div>
+                    <p class="run-message">@raidLast.Message</p>
+                </div>
+            }
+            else
+            {
+                <p class="muted">
+                    Aucune exécution depuis le démarrage du service.
+                    @(lastRaidSnapshot is { } at ? $"Dernier calcul raid en base : {ParisTime(at)} ({Ui.Ago(at)})." : "Aucun calcul raid en base.")
+                </p>
+            }
+
+            @if (RaidMonitor.Current is null)
+            {
+                <p class="muted progress-next">
+                    @if (RaidMonitor.PendingRequestBy is { } by)
+                    {
+                        <text>Demandé par @by : démarre dans quelques secondes.</text>
+                    }
+                    else if (RaidMonitor.NextDueUtc is { } next)
+                    {
+                        <text>Prochain calcul automatique vers @ParisTime(next) (@Ui.In(next - raidNow)).</text>
+                    }
+                </p>
+            }
+        }
+
+        @* Quota : commun aux trois outils, relu à chaque requête. *@
+        <div class="quota">
+            <h3 class="quota-title">Quota Warcraft Logs <small class="muted">commun à Front, Life et Burst · Pulse s'autorise @Ui.Percent(Budget.MaxHourlyShare) de chaque plafond</small></h3>
+            @if (Budget.Usage is { } usage)
+            {
+                <div class="quota-gauges">
+                    @foreach (var (label, spent, limit) in new[] { ("Points de requête", usage.PointsSpentThisHour, (double)usage.LimitPerHour), ("Points Database", usage.DatabasePointsSpentThisHour, (double)usage.DatabaseLimitPerHour) })
+                    {
+                        var cap = limit * Budget.MaxHourlyShare;
+                        <div class="quota-gauge @(spent >= cap ? "is-full" : null)">
+                            <span class="quota-label">@label</span>
+                            <span class="quota-bar">
+                                <span class="quota-fill" style="width: @Ui.CssPercent(limit == 0 ? 0 : Math.Min(1, spent / limit))"></span>
+                                <span class="quota-cap" style="left: @Ui.CssPercent(Budget.MaxHourlyShare)" title="Part autorisée à Pulse"></span>
+                            </span>
+                            <span class="quota-value"><strong>@spent.ToString("0.#")</strong> / @cap.ToString("0") autorisés <small class="muted">(plafond @limit.ToString("0"))</small></span>
+                        </div>
+                    }
+                </div>
+                <p class="muted">
+                    Remise à zéro vers @ParisTime(usage.ResetsAtUtc) (@Ui.In(usage.ResetsAtUtc - DateTimeOffset.UtcNow)).
+                    @if (Budget.KnownCosts.Count > 0)
+                    {
+                        <text>Coût mesuré : @string.Join(" · ", Budget.KnownCosts.Select(c => $"{c.Key} {c.Value.Points:0.#} pts ({c.Value.DatabasePoints:0.#} Database)")).</text>
+                    }
+                </p>
+            }
+            else
+            {
+                <p class="muted">Pas encore lu : il l'est à la première requête Warcraft Logs de ce processus.</p>
+            }
+        </div>
+    </section>
+
     <section class="panel meta-section">
         <h2 class="section-title">Dernières demandes</h2>
         @if (recent.Count == 0)

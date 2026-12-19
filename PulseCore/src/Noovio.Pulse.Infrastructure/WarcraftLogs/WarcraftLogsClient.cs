@@ -73,7 +73,15 @@ public sealed class WarcraftLogsClient(
                 return;
             }
 
-            await Task.Delay(wait, time, ct);
+            budget.WaitingUntilUtc = time.GetUtcNow() + wait;
+            try
+            {
+                await Task.Delay(wait, time, ct);
+            }
+            finally
+            {
+                budget.WaitingUntilUtc = null;
+            }
             budget.Expire();
         }
     }

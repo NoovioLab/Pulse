@@ -37,6 +37,18 @@ public sealed class WarcraftLogsBudget(IOptions<WarcraftLogsOptions> options, Ti
 
     public WarcraftLogsUsage? Usage { get; private set; }
 
+    /// <summary>Part de chaque quota horaire que Pulse s'autorise.</summary>
+    public double MaxHourlyShare => _options.MaxHourlyShare;
+
+    /// <summary>Fin de la pause en cours, quand une requête attend la remise à zéro du quota ; null sinon.</summary>
+    public DateTimeOffset? WaitingUntilUtc { get; internal set; }
+
+    /// <summary>Coût appris de chaque sorte de requête (copie, pour l'affichage).</summary>
+    public IReadOnlyDictionary<string, WarcraftLogsCost> KnownCosts
+    {
+        get { lock (_costs) { return new Dictionary<string, WarcraftLogsCost>(_costs); } }
+    }
+
     internal string? AccessToken { get; set; }
     internal DateTimeOffset AccessTokenExpiresAtUtc { get; set; }
 
@@ -48,8 +60,13 @@ public sealed class WarcraftLogsBudget(IOptions<WarcraftLogsOptions> options, Ti
     }
 
     /// <summary>Coût connu (ou supposé) d'une sorte de requête.</summary>
-    internal WarcraftLogsCost CostOf(string kind) =>
-        _costs.GetValueOrDefault(kind) ?? new WarcraftLogsCost(_options.InitialCostEstimate, _options.InitialCostEstimate);
+    internal WarcraftLogsCost CostOf(string kind)
+    {
+        lock (_costs)
+        {
+            return _costs.GetValueOrDefault(kind) ?? new WarcraftLogsCost(_options.InitialCostEstimate, _options.InitialCostEstimate);
+        }
+    }
 
     /// <summary>L'état du quota est à relire : jamais lu, ou l'heure annoncée est passée.</summary>
     internal bool NeedsProbe => Usage is null || time.GetUtcNow() >= Usage.ResetsAtUtc;
@@ -103,7 +120,10 @@ public sealed class WarcraftLogsBudget(IOptions<WarcraftLogsOptions> options, Ti
         if (kind is not null && rateLimitData.TryGetProperty("currentRequest", out var current) && current.ValueKind == JsonValueKind.Object)
         {
             var cost = new WarcraftLogsCost(Number(current, "total"), Number(current, "database"));
-            _costs[kind] = cost;
+            lock (_costs)
+            {
+                _costs[kind] = cost;
+            }
             usage = usage with
             {
                 PointsSpentThisHour = usage.PointsSpentThisHour + cost.Points,

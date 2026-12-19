@@ -3,6 +3,10 @@ using Microsoft.AspNetCore.Components.Authorization;
 using Noovio.Pulse.Application.Abstractions;
 using Noovio.Pulse.Domain;
 using Noovio.Pulse.Domain.Entities;
+using Microsoft.Extensions.Options;
+using Noovio.Pulse.Application.Ingestion;
+using Noovio.Pulse.Infrastructure.Hosting;
+using Noovio.Pulse.Infrastructure.WarcraftLogs;
 using Noovio.Pulse.Web.Auth;
 
 namespace Noovio.Pulse.Web.Components.Pages;
@@ -24,6 +28,13 @@ public partial class AdminIngestion : IAsyncDisposable
     [Inject] private IIngestionRequestStore Requests { get; set; } = default!;
     [Inject] private IIngestionRunStore Runs { get; set; } = default!;
     [Inject] private RefreshSchedule Schedule { get; set; } = default!;
+    [Inject] private RaidIngestionMonitor RaidMonitor { get; set; } = default!;
+    [Inject] private WarcraftLogsBudget Budget { get; set; } = default!;
+    [Inject] private IOptions<WarcraftLogsOptions> WarcraftLogs { get; set; } = default!;
+    [Inject] private ISpecMetaQueries Metas { get; set; } = default!;
+
+    /// <summary>Date du dernier snapshot raid en base : le suivi en mémoire repart de zéro à chaque redémarrage.</summary>
+    private DateTimeOffset? lastRaidSnapshot;
 
     [CascadingParameter] private Task<AuthenticationState> AuthenticationState { get; set; } = default!;
 
@@ -86,6 +97,15 @@ public partial class AdminIngestion : IAsyncDisposable
         recent = await Requests.GetRecentAsync(10, CancellationToken.None);
         runs = await Runs.GetRecentAsync(10, CancellationToken.None);
         nextScheduled = await Schedule.GetNextAsync();
+        var raid = await Metas.GetSummariesAsync(MetaMode.Raid, CancellationToken.None);
+        lastRaidSnapshot = raid.Count == 0 ? null : raid.Max(s => s.ComputedAtUtc);
+    }
+
+    private void RequestRaid()
+    {
+        notice = RaidMonitor.Request(battleTag ?? "admin")
+            ? "Calcul raid demandé : le worker le lance dans quelques secondes."
+            : "Un calcul raid est déjà en cours ou demandé.";
     }
 
     private async Task RequestAsync()

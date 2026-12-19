@@ -12,15 +12,17 @@ namespace Noovio.Pulse.Infrastructure.Hosting;
 /// <summary>
 /// Ingestion raid (Warcraft Logs) à son propre rythme, une fois par jour par défaut. L'échéance part du dernier snapshot
 /// raid en base, pas du démarrage : un déploiement ne relance pas une ingestion qui vient d'avoir lieu, et ne dépense
-/// donc aucun point. Sans identifiants Warcraft Logs, le worker ne fait rien.
+/// donc aucun point. Une demande depuis /admin/ingestion (<see cref="RaidIngestionMonitor"/>) la lance tout de suite.
+/// Sans identifiants Warcraft Logs, le worker ne fait rien.
 /// </summary>
 public sealed class RaidIngestionWorker(
     IServiceScopeFactory scopes,
+    RaidIngestionMonitor monitor,
     IOptions<WarcraftLogsOptions> options,
     TimeProvider time,
     ILogger<RaidIngestionWorker> logger) : BackgroundService
 {
-    /// <summary>Laisse démarrer le site et l'ingestion Mythique+ avant d'interroger Warcraft Logs.</summary>
+    /// <summary>Laisse démarrer le site et l'ingestion Mythique+ avant d'interroger Warcraft Logs (une demande passe outre).</summary>
     private static readonly TimeSpan StartupDelay = TimeSpan.FromMinutes(2);
 
     /// <summary>Après un échec : on réessaie plus tard (le cache des classements déjà lus évite de les repayer).</summary>
@@ -31,15 +33,17 @@ public sealed class RaidIngestionWorker(
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
-        if (!options.Value.IsConfigured)
+        monitor.Enabled = options.Value.IsConfigured;
+        if (!monitor.Enabled)
         {
             logger.LogInformation("WarcraftLogs:ClientId / ClientSecret absents : pas d'ingestion raid.");
             return;
         }
 
-        await Task.Delay(StartupDelay, time, stoppingToken);
+        await monitor.WaitAsync(StartupDelay, time, stoppingToken);
         // Les snapshots sont lus à travers un cache de quelques minutes : la fin d'une exécution est aussi retenue ici.
         DateTimeOffset? lastRun = null;
+        DateTimeOffset? retryAt = null;
         while (!stoppingToken.IsCancellationRequested)
         {
             var due = await NextDueAsync(stoppingToken);
@@ -47,26 +51,42 @@ public sealed class RaidIngestionWorker(
             {
                 due = last + options.Value.Interval;
             }
-
-            var now = time.GetUtcNow();
-            if (due > now)
+            if (retryAt is { } retry && retry > due)
             {
-                await Task.Delay(Min(due - now, CheckInterval), time, stoppingToken);
+                due = retry;
+            }
+            monitor.NextDueUtc = due;
+
+            var requestedBy = monitor.TakeRequest();
+            var now = time.GetUtcNow();
+            if (requestedBy is null && due > now)
+            {
+                await monitor.WaitAsync(Min(due - now, CheckInterval), time, stoppingToken);
                 continue;
             }
 
+            if (requestedBy is not null)
+            {
+                logger.LogInformation("Ingestion raid forcée par {Requester}", requestedBy);
+            }
+
+            var progress = monitor.Started(time.GetUtcNow(), forced: requestedBy is not null);
             try
             {
                 await using var scope = scopes.CreateAsyncScope();
-                var report = await scope.ServiceProvider.GetRequiredService<MetaIngestionService>().RunRaidAsync(stoppingToken);
+                var report = await scope.ServiceProvider.GetRequiredService<MetaIngestionService>().RunRaidAsync(stoppingToken, progress);
                 lastRun = time.GetUtcNow();
-                logger.LogInformation("Ingestion raid terminée : {Season} en {Duration:hh\\:mm\\:ss} : {Specs}", report.Season, report.Duration,
-                    string.Join(", ", report.Specs.Select(s => $"{s.Spec}={s.Profiles}/{s.Candidates}")));
+                retryAt = null;
+                var summary = $"{report.Season} en {report.Duration:hh\\:mm\\:ss} : " +
+                              string.Join(", ", report.Specs.Select(s => $"{s.Spec}={s.Profiles}/{s.Candidates}"));
+                logger.LogInformation("Ingestion raid terminée : {Summary}", summary);
+                monitor.Completed(lastRun.Value, succeeded: true, summary);
             }
             catch (Exception ex) when (!stoppingToken.IsCancellationRequested)
             {
                 logger.LogError(ex, "Ingestion raid en échec, nouvel essai dans {Delay}", RetryDelay);
-                await Task.Delay(RetryDelay, time, stoppingToken);
+                retryAt = time.GetUtcNow() + RetryDelay;
+                monitor.Completed(time.GetUtcNow(), succeeded: false, ex.Message);
             }
         }
     }
@@ -74,9 +94,18 @@ public sealed class RaidIngestionWorker(
     /// <summary>Dernier snapshot raid + intervalle ; maintenant s'il n'y en a aucun.</summary>
     private async Task<DateTimeOffset> NextDueAsync(CancellationToken ct)
     {
-        await using var scope = scopes.CreateAsyncScope();
-        var summaries = await scope.ServiceProvider.GetRequiredService<ISpecMetaQueries>().GetSummariesAsync(MetaMode.Raid, ct);
-        return summaries.Count == 0 ? time.GetUtcNow() : summaries.Max(s => s.ComputedAtUtc) + options.Value.Interval;
+        try
+        {
+            await using var scope = scopes.CreateAsyncScope();
+            var summaries = await scope.ServiceProvider.GetRequiredService<ISpecMetaQueries>().GetSummariesAsync(MetaMode.Raid, ct);
+            return summaries.Count == 0 ? time.GetUtcNow() : summaries.Max(s => s.ComputedAtUtc) + options.Value.Interval;
+        }
+        catch (Exception ex) when (!ct.IsCancellationRequested)
+        {
+            // Base momentanément indisponible : on revérifie plus tard plutôt que d'arrêter le worker.
+            logger.LogWarning(ex, "Échéance de l'ingestion raid illisible");
+            return time.GetUtcNow() + CheckInterval;
+        }
     }
 
     private static TimeSpan Min(TimeSpan a, TimeSpan b) => a < b ? a : b;

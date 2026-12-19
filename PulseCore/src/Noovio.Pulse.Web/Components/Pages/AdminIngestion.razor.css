@@ -171,3 +171,24 @@
     .progress-steps { grid-template-columns: 1fr; }
     .progress-eta { align-items: flex-start; margin-left: 0; }
 }
+/* --- Ingestion raid et quota Warcraft Logs ------------------------------- */
+.raid-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.raid-head .section-title { margin: 0; }
+.raid-ingestion { display: flex; flex-direction: column; gap: 14px; }
+
+.quota { display: flex; flex-direction: column; gap: 10px; padding-top: 14px; border-top: 1px solid var(--line); }
+.quota-title { margin: 0; font-size: 0.9rem; }
+.quota-title small { font-weight: 500; margin-left: 6px; }
+.quota-gauges { display: grid; gap: 10px; }
+.quota-gauge { display: grid; grid-template-columns: 150px 1fr auto; align-items: center; gap: 12px; font-size: 0.82rem; }
+.quota-label { color: var(--text-dim); font-weight: 600; }
+.quota-bar { position: relative; height: 10px; border-radius: 999px; background: var(--bg-2); border: 1px solid var(--line); }
+.quota-fill { position: absolute; inset: 0 auto 0 0; border-radius: 999px; background: #34D399; transition: width 0.4s; }
+.quota-gauge.is-full .quota-fill { background: #F59E0B; }
+.quota-cap { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--text); opacity: 0.7; }
+.quota-value { white-space: nowrap; }
+.quota-value small { margin-left: 4px; }
+
+@media (max-width: 720px) {
+    .quota-gauge { grid-template-columns: 1fr; gap: 4px; }
+}
