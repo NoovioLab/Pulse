@@ -1533,4 +1533,55 @@
   <data name="Gear_TemporaryEnchantTitle" xml:space="preserve">
     <value>Oil or imbuement on the weapon (temporary)</value>
   </data>
+  <data name="Mode_Label" xml:space="preserve">
+    <value>Content analysed</value>
+  </data>
+  <data name="Mode_MythicPlus" xml:space="preserve">
+    <value>M+ dungeons</value>
+  </data>
+  <data name="Mode_Raid" xml:space="preserve">
+    <value>Raid</value>
+  </data>
+  <data name="Mode_MythicPlusTitle" xml:space="preserve">
+    <value>Meta of the Mythic+ top (Raider.io)</value>
+  </data>
+  <data name="Mode_RaidTitle" xml:space="preserve">
+    <value>Meta of the Mythic raid top (Warcraft Logs)</value>
+  </data>
+  <data name="Common_MythicRaid" xml:space="preserve">
+    <value>Mythic raid</value>
+  </data>
+  <data name="Home_ProofWarcraftLogs" xml:space="preserve">
+    <value>Warcraft Logs rankings</value>
+  </data>
+  <data name="Home_ProofRefreshRaid" xml:space="preserve">
+    <value>Recomputed every day</value>
+  </data>
+  <data name="Home_LeadRaid" xml:space="preserve">
+    <value>{0} reads the 100 best {1} of each specialization in Mythic raid and draws the meta from them: stats to aim for, talents, gear, trinkets and embellishments. Then it compares your character with this top, point by point.</value>
+  </data>
+  <data name="Home_Step1TextRaid" xml:space="preserve">
+    <value>The best {0} of each specialization on the tier's last Mythic bosses, according to Warcraft Logs.</value>
+  </data>
+  <data name="Home_Difficulty" xml:space="preserve">
+    <value>Difficulty</value>
+  </data>
+  <data name="Home_TopAmount" xml:space="preserve">
+    <value>Best {0} in the top</value>
+  </data>
+  <data name="Spec_TopPlayersNoteRaid" xml:space="preserve">
+    <value>ranked on their best Mythic fights: {0}</value>
+  </data>
+  <data name="Spec_Ranking" xml:space="preserve">
+    <value>Ranking</value>
+  </data>
+  <data name="Spec_NoDataRaid" xml:space="preserve">
+    <value>No raid data yet: the Warcraft Logs ingestion (once a day) will fill this page.</value>
+  </data>
+  <data name="Report_NoMetaRaid" xml:space="preserve">
+    <value>The {0} raid meta has not been computed yet: try again after the next update (once a day).</value>
+  </data>
+  <data name="Report_ComparedToRaid" xml:space="preserve">
+    <value>Compared with the Mythic raid top ({0})</value>
+  </data>
 </root>

@@ -1533,4 +1533,55 @@
   <data name="Gear_TemporaryEnchantTitle" xml:space="preserve">
     <value>Huile ou imprégnation posée sur l&apos;arme (temporaire)</value>
   </data>
+  <data name="Mode_Label" xml:space="preserve">
+    <value>Contenu analysé</value>
+  </data>
+  <data name="Mode_MythicPlus" xml:space="preserve">
+    <value>Donjons M+</value>
+  </data>
+  <data name="Mode_Raid" xml:space="preserve">
+    <value>Raid</value>
+  </data>
+  <data name="Mode_MythicPlusTitle" xml:space="preserve">
+    <value>Méta du top Mythique+ (Raider.io)</value>
+  </data>
+  <data name="Mode_RaidTitle" xml:space="preserve">
+    <value>Méta du top raid Mythique (Warcraft Logs)</value>
+  </data>
+  <data name="Common_MythicRaid" xml:space="preserve">
+    <value>Raid Mythique</value>
+  </data>
+  <data name="Home_ProofWarcraftLogs" xml:space="preserve">
+    <value>Classements Warcraft Logs</value>
+  </data>
+  <data name="Home_ProofRefreshRaid" xml:space="preserve">
+    <value>Recalculé chaque jour</value>
+  </data>
+  <data name="Home_LeadRaid" xml:space="preserve">
+    <value>{0} lit les 100 meilleurs {1} de chaque spécialisation en raid Mythique et en tire la méta : caractéristiques à viser, talents, équipement, bijoux et embellissements. Puis compare ton personnage à ce top, point par point.</value>
+  </data>
+  <data name="Home_Step1TextRaid" xml:space="preserve">
+    <value>Les meilleurs {0} de chaque spécialisation sur les derniers boss Mythique du palier, d'après Warcraft Logs.</value>
+  </data>
+  <data name="Home_Difficulty" xml:space="preserve">
+    <value>Difficulté</value>
+  </data>
+  <data name="Home_TopAmount" xml:space="preserve">
+    <value>Meilleur {0} du top</value>
+  </data>
+  <data name="Spec_TopPlayersNoteRaid" xml:space="preserve">
+    <value>classés sur leurs meilleurs combats Mythique : {0}</value>
+  </data>
+  <data name="Spec_Ranking" xml:space="preserve">
+    <value>Classement</value>
+  </data>
+  <data name="Spec_NoDataRaid" xml:space="preserve">
+    <value>Pas encore de données raid : l'ingestion Warcraft Logs (une fois par jour) remplira cette page.</value>
+  </data>
+  <data name="Report_NoMetaRaid" xml:space="preserve">
+    <value>La méta raid {0} n'est pas encore calculée : réessaie après la prochaine mise à jour (une fois par jour).</value>
+  </data>
+  <data name="Report_ComparedToRaid" xml:space="preserve">
+    <value>Comparé au top raid Mythique ({0})</value>
+  </data>
 </root>

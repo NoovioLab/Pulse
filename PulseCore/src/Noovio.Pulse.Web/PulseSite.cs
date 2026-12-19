@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.Extensions.Hosting;
 using Noovio.Pulse.Application;
 using Noovio.Pulse.Application.Abstractions;
+using Noovio.Pulse.Domain;
 using Noovio.Pulse.Domain.Roles;
 using Noovio.Pulse.Infrastructure;
 using Noovio.Pulse.Infrastructure.Hosting;
@@ -63,6 +64,9 @@ public static class PulseSite
         builder.Services.AddPulseUsageRecording(builder.Configuration);
         // Sans l'accord du visiteur (bandeau de consentement), le bench est enregistré anonyme.
         builder.Services.AddScoped<ConsentReader>();
+        // Mythique+ ou raid : lu dans le cookie de la requête (page ou ouverture du circuit).
+        builder.Services.AddHttpContextAccessor();
+        builder.Services.AddScoped<MetaModeState>();
         builder.Services.AddSingleton<RefreshSchedule>();
         builder.Services.AddHttpClient(ShareCardRenderer.HttpClientName, c => c.Timeout = TimeSpan.FromSeconds(5));
         builder.Services.AddSingleton<ShareCardRenderer>();
@@ -115,16 +119,18 @@ public static class PulseSite
         app.UseAntiforgery();
 
         app.MapCultureEndpoint();
+        app.MapMetaModeEndpoint();
         app.MapAccountEndpoints();
         app.MapAdminEndpoints();
 
         var api = app.MapGroup("/api");
 
-        api.MapGet("/specs", async (ISpecMetaQueries queries, CancellationToken ct) =>
-            Results.Ok(await queries.GetSummariesAsync(ct)));
+        // ?mode=raid : la méta raid (Warcraft Logs) ; Mythique+ par défaut.
+        api.MapGet("/specs", async (string? mode, ISpecMetaQueries queries, CancellationToken ct) =>
+            Results.Ok(await queries.GetSummariesAsync(MetaModes.FromSlug(mode) ?? MetaMode.MythicPlus, ct)));
 
-        api.MapGet("/specs/{slug}", async (string slug, ISpecMetaQueries queries, CancellationToken ct) =>
-            pulse.Role.FromSlug(slug) is { } info && await queries.GetLatestAsync(info.Spec, ct) is { } meta
+        api.MapGet("/specs/{slug}", async (string slug, string? mode, ISpecMetaQueries queries, CancellationToken ct) =>
+            pulse.Role.FromSlug(slug) is { } info && await queries.GetLatestAsync(info.Spec, MetaModes.FromSlug(mode) ?? MetaMode.MythicPlus, ct) is { } meta
                 ? Results.Ok(meta)
                 : Results.NotFound());
 

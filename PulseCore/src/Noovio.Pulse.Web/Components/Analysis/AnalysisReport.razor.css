@@ -57,6 +57,7 @@
 .chip em { font-style: normal; font-size: 0.75rem; }
 .chip .is-up { color: #34D399; }
 .chip .is-down { color: #F87171; }
+.chip.is-raid { color: var(--accent-text); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
 .chip.is-warn { color: #FBBF24; border-color: rgba(251, 191, 36, 0.5); }
 
 .report-score { display: flex; flex-direction: column; align-items: center; gap: 6px; }

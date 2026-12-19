@@ -64,7 +64,11 @@ public static class CharacterAnalyzer
         areas.Add(Enchantments(gearReviews, findings));
         var gemsAndEnchants = GemEnchantOptimizer.Review(gear, character.Loadout.Stats, meta, top, itemIcons);
         areas.Add(Gems(gemsAndEnchants, findings));
-        areas.Add(MythicPlus(character.MythicPlus, findings));
+        // Comparé au top raid, le Mythique+ du personnage ne compte pas dans la note : ce n'est pas ce qu'on mesure.
+        if (MetaModes.Of(meta.Season) == MetaMode.MythicPlus)
+        {
+            areas.Add(MythicPlus(character.MythicPlus, findings));
+        }
 
         // Note sur 100 : chaque domaine vaut 1 (bon), 0,5 (à améliorer) ou 0 (problème).
         var score = (int)Math.Round(areas.Average(a => a.Verdict switch { Verdict.Good => 1.0, Verdict.Improve => 0.5, _ => 0 }) * 100);

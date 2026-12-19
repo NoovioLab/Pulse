@@ -18,6 +18,7 @@ public static class PulseWorker
     public static IServiceCollection AddPulseWorkers(this IServiceCollection services, PulseApp app)
     {
         services.AddHostedService<MetaIngestionWorker>();
+        services.AddHostedService<RaidIngestionWorker>();
         if (app.HasDungeonRoutes)
         {
             services.AddHostedService<RouteSyncWorker>();

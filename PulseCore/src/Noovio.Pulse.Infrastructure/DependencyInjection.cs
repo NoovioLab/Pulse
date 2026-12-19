@@ -11,6 +11,7 @@ using Noovio.Pulse.Infrastructure.Http;
 using Noovio.Pulse.Infrastructure.KeystoneGuru;
 using Noovio.Pulse.Infrastructure.Persistence;
 using Noovio.Pulse.Infrastructure.RaiderIo;
+using Noovio.Pulse.Infrastructure.WarcraftLogs;
 
 namespace Noovio.Pulse.Infrastructure;
 
@@ -23,6 +24,7 @@ public static class DependencyInjection
         services.Configure<BlizzardOptions>(configuration.GetSection(BlizzardOptions.SectionName));
         services.Configure<RaiderIoOptions>(configuration.GetSection(RaiderIoOptions.SectionName));
         services.Configure<KeystoneGuruOptions>(configuration.GetSection(KeystoneGuruOptions.SectionName));
+        services.Configure<WarcraftLogsOptions>(configuration.GetSection(WarcraftLogsOptions.SectionName));
 
         var connectionString = configuration.GetConnectionString(app.Name);
         if (string.IsNullOrWhiteSpace(connectionString))
@@ -53,6 +55,8 @@ public static class DependencyInjection
         // Blizzard, même adresse IP), pour que leurs quotas s'additionnent au lieu de se multiplier.
         services.TryAddSingleton<BlizzardRateLimiter>();
         services.TryAddSingleton<RaiderIoRateLimiter>();
+        // Quota horaire Warcraft Logs : un seul budget pour les trois outils (l'hôte partage celui du premier).
+        services.TryAddSingleton<WarcraftLogsBudget>();
         services.AddTransient<RateLimitingHandler<BlizzardRateLimiter>>();
         services.AddTransient<RateLimitingHandler<RaiderIoRateLimiter>>();
         services.AddSingleton<KeystoneGuruRateLimiter>();
@@ -68,6 +72,12 @@ public static class DependencyInjection
                 c.DefaultRequestHeaders.UserAgent.ParseAdd($"{app.Name}/1.0");
             })
             .AddHttpMessageHandler<RateLimitingHandler<RaiderIoRateLimiter>>();
+        services.AddHttpClient<WarcraftLogsClient>(c =>
+            {
+                c.BaseAddress = new Uri("https://www.warcraftlogs.com/");
+                c.Timeout = TimeSpan.FromSeconds(30);
+                c.DefaultRequestHeaders.UserAgent.ParseAdd($"{app.Name}/1.0");
+            });
         services.AddHttpClient<KeystoneGuruClient>(c =>
             {
                 c.BaseAddress = new Uri("https://keystone.guru/");
@@ -81,6 +91,7 @@ public static class DependencyInjection
         services.AddScoped<IDungeonRouteQueries, DungeonRouteQueries>();
         services.AddScoped<ISeasonDungeonSource, RaiderIoLeaderboardSource>();
         services.AddScoped<ILeaderboardSource, RaiderIoLeaderboardSource>();
+        services.AddScoped<IRaidLeaderboardSource, WarcraftLogsLeaderboardSource>();
         services.AddScoped<BlizzardCharacterSource>();
         services.AddScoped<ICharacterLoadoutSource>(sp => sp.GetRequiredService<BlizzardCharacterSource>());
         services.AddScoped<ICharacterDetailsSource>(sp => sp.GetRequiredService<BlizzardCharacterSource>());

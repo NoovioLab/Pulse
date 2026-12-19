@@ -20,7 +20,11 @@
                         @Ui.F(WebTexts.Report_VsTop, (c.Loadout.ItemLevel - a.Meta.MedianItemLevel).ToString("+0.#;-0.#;0"))
                     </em>
                 </span>
-                @if (c.MythicPlus is { } m)
+                @if (a.Meta.Raid is { } raid)
+                {
+                    <span class="chip is-raid">@Ui.F(WebTexts.Report_ComparedToRaid, raid.ZoneName)</span>
+                }
+                else if (c.MythicPlus is { } m)
                 {
                     <span class="chip"><small>@WebTexts.Report_ScoreMplus</small> <strong style="color: @(m.ScoreColor ?? "inherit")">@m.Score.ToString("0")</strong></span>
                 }
@@ -83,7 +87,10 @@
     <a href="@Anchor("farm")">@WebTexts.Report_NavFarm</a>
     <a href="@Anchor("bijoux")">@WebTexts.Report_NavTrinkets</a>
     <a href="@Anchor("talents")">@WebTexts.Report_NavTalents</a>
-    <a href="@Anchor("mythique")">@WebTexts.Report_NavMythicPlus</a>
+    @if (a.Meta.Raid is null)
+    {
+        <a href="@Anchor("mythique")">@WebTexts.Report_NavMythicPlus</a>
+    }
     <a href="@Anchor("equipement")">@WebTexts.Report_NavGear</a>
     @if (a.Inventory is not null)
     {
@@ -192,10 +199,14 @@
         }
     </section>
 
-    <section class="panel meta-section" id="mythique">
-        <h2 class="section-title">@WebTexts.Report_NavMythicPlus</h2>
-        <MythicPlusPanel MythicPlus="c.MythicPlus" />
-    </section>
+    @* Comparé au top raid, la partie Mythique+ n'a pas sa place. *@
+    @if (a.Meta.Raid is null)
+    {
+        <section class="panel meta-section" id="mythique">
+            <h2 class="section-title">@WebTexts.Report_NavMythicPlus</h2>
+            <MythicPlusPanel MythicPlus="c.MythicPlus" />
+        </section>
+    }
 </div>
 
 <section class="panel meta-section" id="equipement">

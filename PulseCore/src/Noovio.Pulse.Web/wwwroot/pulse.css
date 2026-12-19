@@ -452,6 +452,20 @@ h1:focus { outline: none; }
 }
 .language-link:hover, .language-link:focus-visible { color: var(--text); border-color: var(--line-strong); }
 
+/* Bascule Mythique+ / raid : deux segments, celui en cours rempli de la couleur de l'outil */
+.mode-switch {
+    display: inline-flex; padding: 3px; gap: 2px;
+    border: 1px solid var(--line); border-radius: 10px; background: var(--bg-2);
+}
+.mode-link {
+    display: inline-flex; align-items: center; gap: 6px;
+    height: 30px; padding: 0 12px; border-radius: 7px;
+    color: var(--text-dim); font-size: 0.8rem; font-weight: 700; text-decoration: none; white-space: nowrap;
+    transition: color 0.15s, background 0.15s;
+}
+.mode-link:hover, .mode-link:focus-visible { color: var(--text); background: var(--panel-2); }
+.mode-link.is-active { color: var(--accent-ink); background: var(--accent); }
+
 /* Connexion : bleu Battle.net, compte connecté : BattleTag */
 /* .btn.btn-bnet : déclaré avant .btn dans ce fichier, il doit l'emporter sur son fond transparent */
 .btn.btn-bnet {
@@ -859,6 +873,8 @@ h1:focus { outline: none; }
 
 @media (max-width: 980px) {
     .next-refresh .eyebrow, .next-refresh small { display: none; }
+    .mode-link { padding: 0 9px; }
+    .mode-link span { display: none; }
 }
 
 /* --- Mobile -------------------------------------------------------------- */
