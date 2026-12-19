@@ -115,10 +115,10 @@
     <value>World of Warcraft tools</value>
   </data>
   <data name="Burst_Badge" xml:space="preserve">
-    <value>Your DPS in Mythic+</value>
+    <value>Your DPS in Mythic+ and raids</value>
   </data>
   <data name="Burst_Lead" xml:space="preserve">
-    <value>Stats, talents, gear and trinkets of the 100 best DPS, across the twenty-seven damage specs. Compare your character and leave knowing what to change first.</value>
+    <value>Stats, talents, gear and trinkets of the 100 best DPS, across the twenty-seven damage specs, in Mythic+ as well as in Mythic raids. Compare your character and leave knowing what to change first.</value>
   </data>
   <data name="Burst_Title" xml:space="preserve">
     <value>Play your DPS like the top 100</value>
@@ -145,19 +145,19 @@
     <value>Error · PulseMetrics</value>
   </data>
   <data name="Front_Badge" xml:space="preserve">
-    <value>Your tank in Mythic+</value>
+    <value>Your tank in Mythic+ and raids</value>
   </data>
   <data name="Front_Lead" xml:space="preserve">
-    <value>Stats, talents, gear and trinkets of the 100 best tanks of each spec. Compare your character and leave knowing what to change first. Before your next key, find the most popular Midnight routes for each dungeon, with the size of every pull.</value>
+    <value>Stats, talents, gear and trinkets of the 100 best tanks of each spec, in Mythic+ as well as in Mythic raids: switch from one to the other in a click. Compare your character and leave knowing what to change first. Before your next key, find the most popular Midnight routes for each dungeon, with the size of every pull.</value>
   </data>
   <data name="Front_Note" xml:space="preserve">
-    <value>Meta recomputed every 6 h, comparison through Battle.net, routes from Keystone.guru</value>
+    <value>Mythic+ top from Raider.io, raid top from Warcraft Logs, comparison through Battle.net, routes from Keystone.guru</value>
   </data>
   <data name="Front_Title" xml:space="preserve">
     <value>Play your tank like the top 100</value>
   </data>
   <data name="Hero_Lead" xml:space="preserve">
-    <value>One tool to know where all your characters stand this week, three more to play your tank, healer or DPS like the best. Pick your door.</value>
+    <value>One tool to know where all your characters stand this week, three more to play your tank, healer or DPS like the best, in Mythic+ and in raids. Pick your door.</value>
   </data>
   <data name="Hero_Title" xml:space="preserve">
     <value>Take the pulse</value>
@@ -166,10 +166,10 @@
     <value>of your characters</value>
   </data>
   <data name="Home_Description" xml:space="preserve">
-    <value>PulseMetrics brings together four World of Warcraft tools: Alt to track all your characters in a single grid, Front, Life and Burst to play your tank, healer or DPS like the top 100 in Mythic+, and the companion addon to feed them from the game.</value>
+    <value>PulseMetrics brings together four World of Warcraft tools: Alt to track all your characters in a single grid, Front, Life and Burst to play your tank, healer or DPS like the top 100 in Mythic+ and raids, and the companion addon to feed them from the game.</value>
   </data>
   <data name="Home_OgDescription" xml:space="preserve">
-    <value>Alt to track all your characters, Front, Life and Burst to play your tank, healer or DPS like the top 100 in Mythic+.</value>
+    <value>Alt to track all your characters, Front, Life and Burst to play your tank, healer or DPS like the top 100 in Mythic+ and raids.</value>
   </data>
   <data name="Home_OgLocale" xml:space="preserve">
     <value>en_GB</value>
@@ -202,16 +202,16 @@
     <value>your character</value>
   </data>
   <data name="Life_Badge" xml:space="preserve">
-    <value>Your healer in Mythic+</value>
+    <value>Your healer in Mythic+ and raids</value>
   </data>
   <data name="Life_Lead" xml:space="preserve">
-    <value>Stats, talents, gear and trinkets of the 100 best healers, across the seven healing specs. Compare your character and leave knowing what to change first.</value>
+    <value>Stats, talents, gear and trinkets of the 100 best healers, across the seven healing specs, in Mythic+ as well as in Mythic raids. Compare your character and leave knowing what to change first.</value>
   </data>
   <data name="Life_Title" xml:space="preserve">
     <value>Play your healer like the top 100</value>
   </data>
   <data name="Meta_Note" xml:space="preserve">
-    <value>Meta recomputed every 6 h, comparison through Battle.net</value>
+    <value>Mythic+ top from Raider.io, raid top from Warcraft Logs, comparison through Battle.net</value>
   </data>
   <data name="Nav_Tools" xml:space="preserve">
     <value>Tools</value>
@@ -220,13 +220,13 @@
     <value>All your characters, keys and vault</value>
   </data>
   <data name="ToolMenu_Front" xml:space="preserve">
-    <value>Mythic+ meta and routes for tanks</value>
+    <value>Mythic+ and raid meta, routes for tanks</value>
   </data>
   <data name="ToolMenu_Life" xml:space="preserve">
-    <value>Mythic+ meta for healers</value>
+    <value>Mythic+ and raid meta for healers</value>
   </data>
   <data name="ToolMenu_Burst" xml:space="preserve">
-    <value>Mythic+ meta for DPS</value>
+    <value>Mythic+ and raid meta for DPS</value>
   </data>
   <data name="NotFound_Heading" xml:space="preserve">
     <value>Not found</value>
@@ -253,19 +253,19 @@
     <value>What should I change first on my DPS?</value>
   </data>
   <data name="Q_BurstMeta" xml:space="preserve">
-    <value>Which stats and talents do the best DPS play?</value>
+    <value>Which stats and talents do the best DPS play, in keys and in raids?</value>
   </data>
   <data name="Q_FrontFix" xml:space="preserve">
     <value>What should I change first on my tank?</value>
   </data>
   <data name="Q_FrontMeta" xml:space="preserve">
-    <value>Which stats and talents do the best tanks play?</value>
+    <value>Which stats and talents do the best tanks play, in keys and in raids?</value>
   </data>
   <data name="Q_LifeFix" xml:space="preserve">
     <value>What should I change first on my healer?</value>
   </data>
   <data name="Q_LifeMeta" xml:space="preserve">
-    <value>Which stats and talents do the best healers play?</value>
+    <value>Which stats and talents do the best healers play, in keys and in raids?</value>
   </data>
   <data name="Stat_Crit" xml:space="preserve">
     <value>Critical Strike</value>

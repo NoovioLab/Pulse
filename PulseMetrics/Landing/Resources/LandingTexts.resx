@@ -115,10 +115,10 @@
     <value>Outils World of Warcraft</value>
   </data>
   <data name="Burst_Badge" xml:space="preserve">
-    <value>Ton DPS en Mythique+</value>
+    <value>Ton DPS en Mythique+ et en raid</value>
   </data>
   <data name="Burst_Lead" xml:space="preserve">
-    <value>Caractéristiques, talents, équipement et bijoux des 100 meilleurs DPS, sur les vingt-sept spécialisations de dégâts. Compare ton personnage et repars avec ce qu'il faut changer en premier.</value>
+    <value>Caractéristiques, talents, équipement et bijoux des 100 meilleurs DPS, sur les vingt-sept spécialisations de dégâts, en Mythique+ comme en raid Mythique. Compare ton personnage et repars avec ce qu'il faut changer en premier.</value>
   </data>
   <data name="Burst_Title" xml:space="preserve">
     <value>Joue ton DPS comme le top 100</value>
@@ -145,19 +145,19 @@
     <value>Erreur · PulseMetrics</value>
   </data>
   <data name="Front_Badge" xml:space="preserve">
-    <value>Ton tank en Mythique+</value>
+    <value>Ton tank en Mythique+ et en raid</value>
   </data>
   <data name="Front_Lead" xml:space="preserve">
-    <value>Caractéristiques, talents, équipement et bijoux des 100 meilleurs tanks de chaque spécialisation. Compare ton personnage et repars avec ce qu'il faut changer en premier. Avant ta prochaine clé, retrouve les routes Midnight les plus populaires de chaque donjon, avec la taille de chaque pull.</value>
+    <value>Caractéristiques, talents, équipement et bijoux des 100 meilleurs tanks de chaque spécialisation, en Mythique+ comme en raid Mythique : passe de l'un à l'autre d'un clic. Compare ton personnage et repars avec ce qu'il faut changer en premier. Avant ta prochaine clé, retrouve les routes Midnight les plus populaires de chaque donjon, avec la taille de chaque pull.</value>
   </data>
   <data name="Front_Note" xml:space="preserve">
-    <value>Méta recalculée toutes les 6 h, comparaison via Battle.net, routes issues de Keystone.guru</value>
+    <value>Top Mythique+ via Raider.io, top raid via Warcraft Logs, comparaison via Battle.net, routes issues de Keystone.guru</value>
   </data>
   <data name="Front_Title" xml:space="preserve">
     <value>Joue ton tank comme le top 100</value>
   </data>
   <data name="Hero_Lead" xml:space="preserve">
-    <value>Un outil pour savoir où en sont tous tes personnages cette semaine, trois autres pour jouer ton tank, ton soigneur ou ton DPS comme les meilleurs. Choisis ta porte.</value>
+    <value>Un outil pour savoir où en sont tous tes personnages cette semaine, trois autres pour jouer ton tank, ton soigneur ou ton DPS comme les meilleurs, en Mythique+ comme en raid. Choisis ta porte.</value>
   </data>
   <data name="Hero_Title" xml:space="preserve">
     <value>Prends le pouls</value>
@@ -166,10 +166,10 @@
     <value>de tes personnages</value>
   </data>
   <data name="Home_Description" xml:space="preserve">
-    <value>PulseMetrics réunit quatre outils World of Warcraft : Alt pour suivre tous tes personnages dans une seule grille, Front, Life et Burst pour jouer ton tank, ton soigneur ou ton DPS comme le top 100 en Mythique+, et l'addon compagnon pour les nourrir depuis le jeu.</value>
+    <value>PulseMetrics réunit quatre outils World of Warcraft : Alt pour suivre tous tes personnages dans une seule grille, Front, Life et Burst pour jouer ton tank, ton soigneur ou ton DPS comme le top 100 en Mythique+ et en raid, et l'addon compagnon pour les nourrir depuis le jeu.</value>
   </data>
   <data name="Home_OgDescription" xml:space="preserve">
-    <value>Alt pour suivre tous tes personnages, Front, Life et Burst pour jouer ton tank, ton soigneur ou ton DPS comme le top 100 en Mythique+.</value>
+    <value>Alt pour suivre tous tes personnages, Front, Life et Burst pour jouer ton tank, ton soigneur ou ton DPS comme le top 100 en Mythique+ et en raid.</value>
   </data>
   <data name="Home_OgLocale" xml:space="preserve">
     <value>fr_FR</value>
@@ -202,16 +202,16 @@
     <value>ton perso</value>
   </data>
   <data name="Life_Badge" xml:space="preserve">
-    <value>Ton soigneur en Mythique+</value>
+    <value>Ton soigneur en Mythique+ et en raid</value>
   </data>
   <data name="Life_Lead" xml:space="preserve">
-    <value>Caractéristiques, talents, équipement et bijoux des 100 meilleurs soigneurs, sur les sept spécialisations de soin. Compare ton personnage et repars avec ce qu'il faut changer en premier.</value>
+    <value>Caractéristiques, talents, équipement et bijoux des 100 meilleurs soigneurs, sur les sept spécialisations de soin, en Mythique+ comme en raid Mythique. Compare ton personnage et repars avec ce qu'il faut changer en premier.</value>
   </data>
   <data name="Life_Title" xml:space="preserve">
     <value>Joue ton soigneur comme le top 100</value>
   </data>
   <data name="Meta_Note" xml:space="preserve">
-    <value>Méta recalculée toutes les 6 h, comparaison via Battle.net</value>
+    <value>Top Mythique+ via Raider.io, top raid via Warcraft Logs, comparaison via Battle.net</value>
   </data>
   <data name="Nav_Tools" xml:space="preserve">
     <value>Outils</value>
@@ -220,13 +220,13 @@
     <value>Tous tes personnages, clés et coffre</value>
   </data>
   <data name="ToolMenu_Front" xml:space="preserve">
-    <value>Méta et routes Mythique+ pour tanks</value>
+    <value>Méta Mythique+ et raid, routes pour tanks</value>
   </data>
   <data name="ToolMenu_Life" xml:space="preserve">
-    <value>Méta Mythique+ pour soigneurs</value>
+    <value>Méta Mythique+ et raid pour soigneurs</value>
   </data>
   <data name="ToolMenu_Burst" xml:space="preserve">
-    <value>Méta Mythique+ pour DPS</value>
+    <value>Méta Mythique+ et raid pour DPS</value>
   </data>
   <data name="NotFound_Heading" xml:space="preserve">
     <value>Introuvable</value>
@@ -253,19 +253,19 @@
     <value>Que changer en priorité sur mon DPS ?</value>
   </data>
   <data name="Q_BurstMeta" xml:space="preserve">
-    <value>Quelles caractéristiques et quels talents jouent les meilleurs DPS ?</value>
+    <value>Quelles caractéristiques et quels talents jouent les meilleurs DPS, en clé comme en raid ?</value>
   </data>
   <data name="Q_FrontFix" xml:space="preserve">
     <value>Que changer en priorité sur mon tank ?</value>
   </data>
   <data name="Q_FrontMeta" xml:space="preserve">
-    <value>Quelles caractéristiques et quels talents jouent les meilleurs tanks ?</value>
+    <value>Quelles caractéristiques et quels talents jouent les meilleurs tanks, en clé comme en raid ?</value>
   </data>
   <data name="Q_LifeFix" xml:space="preserve">
     <value>Que changer en priorité sur mon soigneur ?</value>
   </data>
   <data name="Q_LifeMeta" xml:space="preserve">
-    <value>Quelles caractéristiques et quels talents jouent les meilleurs soigneurs ?</value>
+    <value>Quelles caractéristiques et quels talents jouent les meilleurs soigneurs, en clé comme en raid ?</value>
   </data>
   <data name="Stat_Crit" xml:space="preserve">
     <value>Critique</value>
