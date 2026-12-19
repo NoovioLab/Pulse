@@ -465,6 +465,9 @@
   <data name="Home_SpecsLead" xml:space="preserve">
     <value>The top 100 of each specialization, ranked on the season's best key.</value>
   </data>
+  <data name="Home_SpecsLeadRaid" xml:space="preserve">
+    <value>The top 100 of each specialization, ranked on the latest Mythic raid bosses.</value>
+  </data>
   <data name="Home_StatPriority" xml:space="preserve">
     <value>Stat priority</value>
   </data>

@@ -58,6 +58,7 @@ public sealed class MetaStore(PulseDbContext db) : IMetaStore
 public sealed class SpecMetaQueries(PulseDbContext db, IMemoryCache cache, PulseRole role) : ISpecMetaQueries
 {
     private static readonly TimeSpan CacheDuration = TimeSpan.FromMinutes(5);
+    private static readonly TimeSpan EmptyCacheDuration = TimeSpan.FromSeconds(30);
 
     public async Task<SpecMetaSnapshot?> GetLatestAsync(WowSpec spec, MetaMode mode, CancellationToken ct = default) =>
         await cache.GetOrCreateAsync($"spec-meta:{mode}:{spec}", async entry =>
@@ -68,10 +69,17 @@ public sealed class SpecMetaQueries(PulseDbContext db, IMemoryCache cache, Pulse
             metas = mode == MetaMode.Raid
                 ? metas.Where(m => m.Season.StartsWith(MetaModes.RaidPrefix))
                 : metas.Where(m => !m.Season.StartsWith(MetaModes.RaidPrefix));
-            return await metas
+            var snapshot = await metas
                 .OrderByDescending(m => m.ComputedAtUtc)
                 .Select(m => m.Snapshot)
                 .FirstOrDefaultAsync(ct);
+            // Pas encore de méta (premier calcul en cours) : on relit vite pour l'afficher dès qu'elle arrive.
+            if (snapshot is null)
+            {
+                entry.AbsoluteExpirationRelativeToNow = EmptyCacheDuration;
+            }
+
+            return snapshot;
         });
 
     public async Task<IReadOnlyList<SpecMetaSummary>> GetSummariesAsync(MetaMode mode, CancellationToken ct = default)

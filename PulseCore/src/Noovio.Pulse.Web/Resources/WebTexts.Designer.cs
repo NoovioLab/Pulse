@@ -1417,6 +1417,15 @@ namespace Noovio.Pulse.Web.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Le top 100 de chaque spécialisation, classé sur les derniers boss du raid Mythique..
+        /// </summary>
+        internal static string Home_SpecsLeadRaid {
+            get {
+                return ResourceManager.GetString("Home_SpecsLeadRaid", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Priorité des caractéristiques.
         /// </summary>
         internal static string Home_StatPriority {

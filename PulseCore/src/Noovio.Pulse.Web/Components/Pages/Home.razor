@@ -133,7 +133,7 @@
     <section class="landing-section" id="specialisations">
         <div class="landing-section-head">
             <h2 class="landing-heading">@Ui.F(WebTexts.Home_SpecsHeading, Site.Words.SpecCount)</h2>
-            <p class="muted">@WebTexts.Home_SpecsLead</p>
+            <p class="muted">@(ModeState.IsRaid ? WebTexts.Home_SpecsLeadRaid : WebTexts.Home_SpecsLead)</p>
         </div>
 
         <div class="spec-cards">
