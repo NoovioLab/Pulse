@@ -44,7 +44,7 @@
             <p>Like any website, our web server logs requests (IP address, page, date and time, browser) to keep the service secure and working. <strong>Legal basis:</strong> our legitimate interest in protecting the service. <strong>Kept:</strong> 14 days.</p>
 
             <h2>Data about players, taken from public sources</h2>
-            <p>To build the meta, we read the public Mythic+ leaderboards of Raider.io, then the public profiles of the best players on the Blizzard API. For the top 100 players of each specialization we keep: character name, realm, region, Raider.io profile link, best key and score, item level, gear, stats and talents. Some of these players are shown on the sites (for example the highest key of the top).</p>
+            <p>To build the meta, we read the public Mythic+ leaderboards of Raider.io and the public Mythic raid rankings of Warcraft Logs, then the public profiles of the best players on the Blizzard API. For the top 100 players of each specialization we keep: character name, realm, region, Raider.io or Warcraft Logs profile link, best key and score or raid damage and healing per second, item level, gear, stats and talents. Some of these players are shown on the sites (for example the highest key of the top).</p>
             <p>When a visitor looks up a character by name, its public profile is read from Blizzard and Raider.io to analyse it, and is not stored beyond the usage statistics described above.</p>
             <p><strong>Purpose:</strong> describing what the best players play. <strong>Legal basis:</strong> our legitimate interest, limited to public game data. <strong>Kept:</strong> replaced at every update (several times a day) and for the current season only. If you are one of these players, you can object at any time by writing to <a href="mailto:pulsemetrics@noovio.fr">pulsemetrics@noovio.fr</a>: your character will be excluded from our data.</p>
 
@@ -69,6 +69,7 @@
             <ul>
                 <li><strong>Blizzard Entertainment</strong>: you sign in on Battle.net, and we query the Blizzard API for your characters and for the characters analysed.</li>
                 <li><strong>Raider.io</strong>: we ask for leaderboards and for the Mythic+ profile of the analysed character (region, realm, name).</li>
+                <li><strong>Warcraft Logs</strong>: we only ask for the public raid rankings; no data about you or the analysed character is sent.</li>
                 <li><strong>Wowhead</strong>: only if you accept, your browser loads their tooltips and receives your IP address.</li>
                 <li><strong>OVH</strong>, our host, stores the data on our behalf, in France.</li>
             </ul>
@@ -130,7 +131,7 @@ else
             <p>Comme tout site web, notre serveur garde la trace des requêtes (adresse IP, page, date et heure, navigateur) pour assurer la sécurité et le bon fonctionnement du service. <strong>Base légale :</strong> notre intérêt légitime à protéger le service. <strong>Conservation :</strong> 14 jours.</p>
 
             <h2>Les données de joueurs issues de sources publiques</h2>
-            <p>Pour établir la méta, nous lisons les classements Mythique+ publics de Raider.io, puis les profils publics des meilleurs joueurs sur l'API Blizzard. Pour les 100 meilleurs joueurs de chaque spécialisation, nous conservons : nom du personnage, royaume, région, lien vers le profil Raider.io, meilleure clé et score, niveau d'objet, équipement, caractéristiques et talents. Certains de ces joueurs sont cités sur les sites (par exemple la plus haute clé du top).</p>
+            <p>Pour établir la méta, nous lisons les classements Mythique+ publics de Raider.io et les classements publics du raid Mythique de Warcraft Logs, puis les profils publics des meilleurs joueurs sur l'API Blizzard. Pour les 100 meilleurs joueurs de chaque spécialisation, nous conservons : nom du personnage, royaume, région, lien vers le profil Raider.io ou Warcraft Logs, meilleure clé et score ou dégâts et soins par seconde en raid, niveau d'objet, équipement, caractéristiques et talents. Certains de ces joueurs sont cités sur les sites (par exemple la plus haute clé du top).</p>
             <p>Lorsqu'un visiteur recherche un personnage par son nom, son profil public est lu chez Blizzard et Raider.io pour l'analyser, sans être conservé au-delà des statistiques d'usage décrites plus haut.</p>
             <p><strong>Finalité :</strong> décrire ce que jouent les meilleurs joueurs. <strong>Base légale :</strong> notre intérêt légitime, limité à des données de jeu publiques. <strong>Conservation :</strong> remplacées à chaque mise à jour (plusieurs fois par jour) et pour la saison en cours uniquement. Si vous êtes l'un de ces joueurs, vous pouvez vous y opposer à tout moment en écrivant à <a href="mailto:pulsemetrics@noovio.fr">pulsemetrics@noovio.fr</a> : votre personnage sera exclu de nos données.</p>
 
@@ -155,6 +156,7 @@ else
             <ul>
                 <li><strong>Blizzard Entertainment</strong> : vous vous connectez sur Battle.net, et nous interrogeons l'API Blizzard pour vos personnages et pour les personnages analysés.</li>
                 <li><strong>Raider.io</strong> : nous demandons les classements et le profil Mythique+ du personnage analysé (région, royaume, nom).</li>
+                <li><strong>Warcraft Logs</strong> : nous ne demandons que les classements raid publics ; aucune donnée sur vous ni sur le personnage analysé n'est transmise.</li>
                 <li><strong>Wowhead</strong> : seulement si vous acceptez, votre navigateur charge leurs infobulles et leur transmet votre adresse IP.</li>
                 <li><strong>OVH</strong>, notre hébergeur, stocke les données pour notre compte, en France.</li>
             </ul>
@@ -177,7 +179,7 @@ else
 }
 
 @code {
-    private static readonly DateOnly Updated = new(2026, 12, 1);
+    private static readonly DateOnly Updated = new(2026, 12, 19);
     private static readonly System.Globalization.CultureInfo FrenchCulture = new("fr-FR");
     private static readonly System.Globalization.CultureInfo EnglishCulture = new("en-GB");
 

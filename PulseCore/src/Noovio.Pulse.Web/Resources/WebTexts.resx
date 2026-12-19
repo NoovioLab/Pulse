@@ -1222,13 +1222,13 @@
     <value>Tous tes personnages, clés et coffre</value>
   </data>
   <data name="ToolMenu_Front" xml:space="preserve">
-    <value>Méta et routes Mythique+ pour tanks</value>
+    <value>Méta Mythique+ et raid, routes pour tanks</value>
   </data>
   <data name="ToolMenu_Life" xml:space="preserve">
-    <value>Méta Mythique+ pour soigneurs</value>
+    <value>Méta Mythique+ et raid pour soigneurs</value>
   </data>
   <data name="ToolMenu_Burst" xml:space="preserve">
-    <value>Méta Mythique+ pour DPS</value>
+    <value>Méta Mythique+ et raid pour DPS</value>
   </data>
   <data name="Trinket_Bosses_One" xml:space="preserve">
     <value>{0} boss</value>

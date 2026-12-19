@@ -1222,13 +1222,13 @@
     <value>All your characters, keys and vault</value>
   </data>
   <data name="ToolMenu_Front" xml:space="preserve">
-    <value>Mythic+ meta and routes for tanks</value>
+    <value>Mythic+ and raid meta, routes for tanks</value>
   </data>
   <data name="ToolMenu_Life" xml:space="preserve">
-    <value>Mythic+ meta for healers</value>
+    <value>Mythic+ and raid meta for healers</value>
   </data>
   <data name="ToolMenu_Burst" xml:space="preserve">
-    <value>Mythic+ meta for DPS</value>
+    <value>Mythic+ and raid meta for DPS</value>
   </data>
   <data name="Trinket_Bosses_One" xml:space="preserve">
     <value>{0} boss</value>
