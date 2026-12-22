@@ -116,6 +116,7 @@ public static class PulseSite
 
         app.UseAuthentication();
         app.UseAuthorization();
+        app.UseAutoReconnect(pulse);
         app.UseAntiforgery();
 
         app.MapCultureEndpoint();
