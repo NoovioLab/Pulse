@@ -39,6 +39,17 @@ public static class BattleNetAuthentication
                 o.Cookie.Name = $"{app.Key}.auth";
                 o.ExpireTimeSpan = TimeSpan.FromDays(30);
                 o.SlidingExpiration = true;
+                // Témoin « déjà connecté » : permet de reconnecter seul le visiteur dont la session a expiré.
+                o.Events.OnSignedIn = context =>
+                {
+                    context.Response.Cookies.Append(AutoReconnect.HintCookie(app.Key), "1", AutoReconnect.HintOptions(context.Request));
+                    return Task.CompletedTask;
+                };
+                o.Events.OnSigningOut = context =>
+                {
+                    context.Response.Cookies.Delete(AutoReconnect.HintCookie(app.Key), AutoReconnect.HintOptions(context.Request));
+                    return Task.CompletedTask;
+                };
             })
             .AddOAuth(Scheme, "Battle.net", o =>
             {
@@ -67,6 +78,35 @@ public static class BattleNetAuthentication
     /// <summary>Identifiant Battle.net de l'utilisateur connecté (claim NameIdentifier).</summary>
     public static long? BattleNetId(this ClaimsPrincipal user) =>
         long.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), NumberStyles.None, CultureInfo.InvariantCulture, out var id) ? id : null;
+
+    /// <summary>Renvoie vers Battle.net, une fois par visite, le visiteur déjà connecté dont la session a expiré.</summary>
+    public static IApplicationBuilder UseAutoReconnect(this IApplicationBuilder app, PulseApp pulse) =>
+        app.Use(async (context, next) =>
+        {
+            var request = context.Request;
+            var attemptName = AutoReconnect.AttemptCookie(pulse.Key);
+            if (AutoReconnect.ShouldReconnect(
+                    request.Method,
+                    request.Path,
+                    context.User.Identity?.IsAuthenticated == true,
+                    request.Cookies.ContainsKey(AutoReconnect.HintCookie(pulse.Key)),
+                    request.Cookies.ContainsKey(attemptName),
+                    request.Headers.Accept.ToString().Contains("text/html", StringComparison.OrdinalIgnoreCase)))
+            {
+                context.Response.Cookies.Append(attemptName, "1", new CookieOptions
+                {
+                    HttpOnly = true,
+                    Secure = request.IsHttps,
+                    SameSite = SameSiteMode.Lax,
+                    IsEssential = true,
+                });
+                var back = request.PathBase.Add(request.Path) + request.QueryString;
+                context.Response.Redirect(request.PathBase.Add("/compte/connexion") + "?returnUrl=" + Uri.EscapeDataString(back));
+                return;
+            }
+
+            await next(context);
+        });
 
     public static IEndpointRouteBuilder MapAccountEndpoints(this IEndpointRouteBuilder app)
     {
