@@ -1,50 +1,17 @@
-name: Claude Code
-
-on:
-  issue_comment:
-    types: [created]
-  pull_request_review_comment:
-    types: [created]
-  issues:
-    types: [opened, assigned, labeled]
-  pull_request_review:
-    types: [submitted]
-
-jobs:
-  claude:
-    if: |
-      (github.event_name == 'issue_comment' && contains(github.event.comment.body, '@claude')) ||
-      (github.event_name == 'pull_request_review_comment' && contains(github.event.comment.body, '@claude')) ||
-      (github.event_name == 'pull_request_review' && contains(github.event.review.body, '@claude')) ||
-      (github.event_name == 'issues' && (contains(github.event.issue.body, '@claude') || contains(github.event.issue.title, '@claude'))) ||
-      (github.event_name == 'issues' && github.event.action == 'labeled' && github.event.label.name == 'ai-dev')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write        # Passé en write pour créer branches et commits
-      pull-requests: write   # Passé en write pour ouvrir et commenter les PR
-      issues: write          # Passé en write pour répondre dans les issues
-      id-token: write
-      actions: read          # Permet à Claude de lire les résultats de la CI
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-
-      - name: Setup .NET
-        uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '8.0.x' # Remplace par 9.0.x ou 10.0.x si besoin
-
-      - name: Run Claude Code
+- name: Run Claude Code
         id: claude
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          label_trigger: 'ai-dev'
+          prompt: |
+            Read the triggering GitHub issue carefully and follow all rules in CLAUDE.md.
+            1. Add the label "in-progress" to the issue.
+            2. Create a new branch, write failing xUnit tests first, implement the minimal solution, and run dotnet build, dotnet test, and dotnet format.
+            3. Open a Draft PR referencing this issue ("Closes #<issue_number>").
+            4. Swap the label "in-progress" for "ready-for-review".
 
           additional_permissions: |
             actions: read
 
-          # Autorise les commandes dotnet et limite à 15 tours pour protéger tes tokens
-          claude_args: '--max-turns 15 --allowedTools "Bash(dotnet build:*),Bash(dotnet test:*),Bash(dotnet format:*)"'
+          claude_args: '--max-turns 20 --allowedTools "Bash(dotnet build:*),Bash(dotnet test:*),Bash(dotnet format:*),Bash(gh issue edit:*)"'
