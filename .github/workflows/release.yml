@@ -18,6 +18,7 @@ jobs:
     permissions:
       contents: write
       pull-requests: read
+      issues: write
       id-token: write
 
     steps:
@@ -46,5 +47,7 @@ jobs:
                Ignore trivial noise (formatting, merge commits, WIP).
             5. Create a **Draft** GitHub Release with the exact tag format `prod-pulsemetrics-<VERSION>`:
                `gh release create prod-pulsemetrics-<VERSION> --draft --title "PulseMetrics v<VERSION>" --notes "<NOTES>"`
-            6. Leave it as Draft for human review. Do NOT publish directly.
-          claude_args: '--max-turns 10 --allowedTools "Bash(git log:*),Bash(git describe:*),Bash(gh release create:*)"'
+            6. Identify all referenced GitHub issue numbers (`#123`, `Closes #123`, `Fixes #123`, `Resolves #123`) in the commits since `<LAST_TAG>` and close each one automatically:
+               `gh issue close <NUM> --comment "Inclus dans la release PulseMetrics v<VERSION>."`
+            7. Leave the release as Draft for human review. Do NOT publish directly.
+          claude_args: '--max-turns 10 --allowedTools "Bash(git log:*),Bash(git describe:*),Bash(gh release create:*),Bash(gh issue close:*)"'
