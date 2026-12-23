@@ -231,6 +231,12 @@ local function ReadGear(slotId, slotName)
         set_id = select(16, Try(C_Item and C_Item.GetItemInfo, link)), -- pièce de set (tier) : ne pas la remplacer à la légère
     }
 
+    -- Arme à deux mains (ou à distance) : elle occupe aussi la main gauche, qui n'est donc pas « vide ».
+    local equipLoc = select(4, Try(C_Item and C_Item.GetItemInfoInstant, link))
+    if equipLoc == "INVTYPE_2HWEAPON" or equipLoc == "INVTYPE_RANGED" or equipLoc == "INVTYPE_RANGEDRIGHT" then
+        piece.two_hand = true
+    end
+
     local stats, baseSockets = ItemStats(link)
     piece.stats = stats
 

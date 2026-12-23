@@ -327,6 +327,9 @@
   <data name="Option_Embellished" xml:space="preserve">
     <value>+{0}, mais {1} porte un embellissement.</value>
   </data>
+  <data name="Option_TwoHanded" xml:space="preserve">
+    <value>Main gauche libre : l'arme à deux mains occupe les deux mains.</value>
+  </data>
   <data name="Option_EmptySlot" xml:space="preserve">
     <value>Emplacement vide : à équiper.</value>
   </data>

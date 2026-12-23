@@ -1003,6 +1003,15 @@ namespace Noovio.Pulse.Application.Resources {
         }
         
         /// <summary>
+        ///   Looks up a localized string similar to Main gauche libre : l&apos;arme à deux mains occupe les deux mains..
+        /// </summary>
+        internal static string Option_TwoHanded {
+            get {
+                return ResourceManager.GetString("Option_TwoHanded", resourceCulture);
+            }
+        }
+        
+        /// <summary>
         ///   Looks up a localized string similar to Emplacement vide : à équiper..
         /// </summary>
         internal static string Option_EmptySlot {
