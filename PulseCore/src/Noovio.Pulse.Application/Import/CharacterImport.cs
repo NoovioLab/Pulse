@@ -55,7 +55,8 @@ public sealed record ImportedGear(
     int? SetId = null,
     bool Usable = true,
     ImportedUpgrade? Upgrade = null,
-    string? TempEnchant = null);
+    string? TempEnchant = null,
+    bool TwoHand = false);
 
 /// <summary>
 /// Piste d'amélioration (« Héros 2/6 ») : <see cref="MaxIlvl"/> quand le jeu l'a donné, sinon le site l'estime

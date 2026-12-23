@@ -65,6 +65,31 @@ public sealed class InventoryAnalyzerTests
     }
 
     [Fact]
+    public void An_empty_off_hand_is_not_missing_behind_a_two_handed_weapon()
+    {
+        var review = Review(WeaponJson(twoHand: true));
+
+        Assert.DoesNotContain(review.BagUpgrades, o => o.Slot == GearSlot.OffHand);
+    }
+
+    [Fact]
+    public void An_empty_off_hand_is_still_filled_behind_a_one_handed_weapon()
+    {
+        var review = Review(WeaponJson(twoHand: false));
+
+        Assert.Contains(review.BagUpgrades, o => o.Slot == GearSlot.OffHand && o.ItemId == 4101);
+    }
+
+    private static string WeaponJson(bool twoHand) => $$"""
+        {
+          "v": 1, "kind": "character",
+          "character": { "name": "Aelys", "realm": "Hyjal", "region": "eu", "class": 5, "level": 90, "spec": 258 },
+          "gear": [ { "slot": "MAIN_HAND", "id": 4001, "name": "Weapon", "ilvl": 700, "two_hand": {{(twoHand ? "true" : "false")}} } ],
+          "bags": { "gear": [ { "slot": "OFF_HAND", "id": 4101, "name": "Held Orb", "ilvl": 705 } ], "consumables": [] }
+        }
+        """;
+
+    [Fact]
     public void A_set_piece_an_embellishment_or_an_unusable_item_is_kept()
     {
         var upgrades = Review().BagUpgrades.Select(o => o.ItemId).ToList();

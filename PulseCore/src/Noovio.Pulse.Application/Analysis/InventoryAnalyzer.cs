@@ -182,6 +182,12 @@ public static class InventoryAnalyzer
 
         if (current is null)
         {
+            // Une arme à deux mains occupe aussi la main gauche : elle n'est pas vide.
+            if (slot == GearSlot.OffHand && equipped.Any(g => GearRules.SlotOf(g.Slot) == GearSlot.MainHand && g.TwoHand))
+            {
+                return Option(false, AnalysisTexts.Option_TwoHanded);
+            }
+
             return Option(true, AnalysisTexts.Option_EmptySlot);
         }
 

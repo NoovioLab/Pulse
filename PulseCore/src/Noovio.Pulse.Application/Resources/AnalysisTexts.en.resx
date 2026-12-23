@@ -327,6 +327,9 @@
   <data name="Option_Embellished" xml:space="preserve">
     <value>+{0}, but {1} carries an embellishment.</value>
   </data>
+  <data name="Option_TwoHanded" xml:space="preserve">
+    <value>Off-hand stays free: the two-handed weapon uses both hands.</value>
+  </data>
   <data name="Option_EmptySlot" xml:space="preserve">
     <value>Empty slot: equip it.</value>
   </data>
